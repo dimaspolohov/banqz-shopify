@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ShopifyController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -14,15 +15,10 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::get('/', function () {
-    return view('welcome');
-})->middleware(['verify.shopify'])->name('home');
-
-//This will redirect user to login page.
-
-Route::get('/login', function () {
-    if (Auth::user()) {
-        return redirect()->route('home');
-    }
-    return view('login');
-})->name('login');
+Route::prefix('/')
+     ->middleware(['verify.shopify.custom'])
+     ->controller(ShopifyController::class)
+     ->group(function () {
+         Route::get('', 'index')->name('home');
+         Route::post('store', 'store')->name('shopify.store');
+     });

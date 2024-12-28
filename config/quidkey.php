@@ -1,0 +1,7 @@
+<?php
+
+return [
+    'api' => [
+        'url' => env('QUDKEY_API_URL', 'https://core-dev.quidkey.com'),
+    ],
+];

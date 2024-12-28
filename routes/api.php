@@ -2,6 +2,7 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ShopifyController;
 
 /*
 |--------------------------------------------------------------------------
@@ -14,4 +15,5 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-//Route::post('/terms', [ShopifyController::class, 'payment'])->name('shopify.payment');
+Route::post('/payment', [ShopifyController::class, 'payment'])->name('shopify.payment');
+Route::post('/refund', [ShopifyController::class, 'refund'])->name('shopify.refund');
