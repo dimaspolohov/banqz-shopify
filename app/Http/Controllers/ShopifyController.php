@@ -8,7 +8,6 @@ use App\Services\Quidkey\Dto\BillingAddressDto;
 use App\Services\Quidkey\Dto\CreatePaymentDto;
 use App\Services\Quidkey\Dto\CustomerDto;
 use App\Services\Quidkey\PaymentService;
-use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Contracts\View\Factory;
@@ -55,12 +54,12 @@ class ShopifyController extends Controller
             ),
             billingAddress: new BillingAddressDto(
                 address_line1: $billingData['line1'],
-                address_line2: $billingData['line2'],
                 city: $billingData['city'],
                 state_province: $billingData['province'],
                 country: $billingData['country_code'],
                 postal_code: $billingData['postal_code'],
                 company_name: $billingData['company'],
+                address_line2: $billingData['line2'],
             ),
             amount: floatval($input['amount']),
             order_id: $input['id'],
@@ -68,9 +67,9 @@ class ShopifyController extends Controller
             session_id: $input['session_id'],
             gid: $input['gid'],
             currency: $input['currency'],
-            locale: $input['merchant_locale'],
+            locale: $input['customer']['locale'],
             platform: 'Shopify',
-            test_transaction: config('quidkey.api.test'),
+            test_transaction: $input['test'],
         );
 
         try {
