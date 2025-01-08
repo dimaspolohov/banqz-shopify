@@ -2,15 +2,24 @@
 
 namespace App\Services\Quidkey;
 
+use App\Services\Quidkey\Dto\CreatePaymentDto;
 use Exception;
+use Illuminate\Support\Facades\Http;
 
 class PaymentService extends ApiService
 {
-    public function __construct()
+    /**
+     * @throws Exception
+     */
+    public function create(CreatePaymentDto $dto): string
     {
-    }
+        $response = Http::withHeaders($this->getHeaders())
+            ->post($this->getApiUrl() . '/payment-requests', $dto->toArray());
 
-    public function get()
-    {
+        if (!$response['success']) {
+            throw new Exception("Failed to create payment.");
+        }
+
+        return $response['data']['redirect_url'];
     }
 }
