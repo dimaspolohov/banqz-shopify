@@ -22,3 +22,5 @@ Route::prefix('/')
          Route::get('', 'index')->name('home');
          Route::post('store', 'store')->name('shopify.store');
      });
+
+Route::post('/payment_methods', [ShopifyController::class, 'methods']);

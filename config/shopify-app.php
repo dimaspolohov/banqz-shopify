@@ -197,7 +197,7 @@ return [
     |
     */
 
-    'api_scopes' => env('SHOPIFY_API_SCOPES', 'read_products,write_products,read_orders,read_customers'),
+    'api_scopes' => env('SHOPIFY_API_SCOPES', 'read_orders,read_customers,read_payment_customizations,read_payment_gateways,write_payment_sessions'),
 
     /*
     |--------------------------------------------------------------------------

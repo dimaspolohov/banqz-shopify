@@ -41,8 +41,23 @@ class ShopifyController extends Controller
         return back()->with('success', __('You credentials was successfully saved!'));
     }
 
-    public function payment(PaymentCreateRequest $request, PaymentService $paymentService)
+    public function methods(): \Illuminate\Http\JsonResponse
     {
+        return response()->json([
+            'name' => 'Quidkey Checkout',
+            'handle' => 'quidkey-checkout',
+            'type' => 'redirect',
+            'supported_card_brands' => ["visa", "mastercard"],
+            'fields' => [],
+        ]);
+    }
+
+    public function payment() //PaymentCreateRequest $request, PaymentService $paymentService
+    {
+        return response()->json([
+            'message' => 'OK',
+        ]);
+
         $input = $request->validated();
         $billingData = $input['customer']['billing_address'];
 
@@ -80,5 +95,8 @@ class ShopifyController extends Controller
 
     public function refund(Request $request)
     {
+        return response()->json([
+            'message' => 'OK',
+        ]);
     }
 }
