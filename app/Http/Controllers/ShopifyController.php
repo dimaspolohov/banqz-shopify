@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\PaymentCreateRequest;
 use App\Http\Requests\ShopUpdateRequest;
 use App\Services\Quidkey\Dto\BillingAddressDto;
+use App\Services\Quidkey\Dto\CompletePaymentDto;
 use App\Services\Quidkey\Dto\CreatePaymentDto;
 use App\Services\Quidkey\Dto\CustomerDto;
 use App\Services\Quidkey\PaymentService;
@@ -16,6 +17,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Http\JsonResponse;
 
 class ShopifyController extends Controller
 {
@@ -81,6 +83,8 @@ class ShopifyController extends Controller
             ),
             amount: floatval($input['amount']),
             order_id: $input['id'],
+            success_url_redirect: route('payment.success', ['id' => $input['gid']]),
+            fail_url_redirect: route('payment.failed', ['id' => $input['gid']]),
             group: $input['group'],
             session_id: $input['session_id'],
             gid: $input['gid'],
@@ -107,7 +111,51 @@ class ShopifyController extends Controller
     public function refund(Request $request)
     {
         return response()->json([
-            'message' => 'OK',
+            'success' => true,
+        ]);
+    }
+
+    public function complete(Request $request, PaymentService $paymentService): JsonResponse
+    {
+        Log::info('Payment webhook received: ' . print_r($request, true));
+
+        $paymentService->complete(new CompletePaymentDto(
+            id: $request->gid,
+            status: $request->status,
+        ));
+
+        return response()->json([
+            'success' => true,
+        ]);
+    }
+
+    public function success(string $id, PaymentService $paymentService)
+    {
+        Log::info('Success page opened by order №' . $id);
+
+        $redirectUrl = $paymentService->success($id);
+
+        if ($redirectUrl) {
+            return redirect($redirectUrl);
+        }
+
+        return response()->json([
+            'success' => true,
+        ]);
+    }
+
+    public function failed(string $id, PaymentService $paymentService)
+    {
+        Log::info('Failed page opened by order №' . $id);
+
+        $redirectUrl = $paymentService->failed($id);
+
+        if ($redirectUrl) {
+            return redirect($redirectUrl);
+        }
+
+        return response()->json([
+            'success' => true,
         ]);
     }
 }

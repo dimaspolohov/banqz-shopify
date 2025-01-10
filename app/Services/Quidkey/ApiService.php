@@ -41,7 +41,7 @@ class ApiService
     /**
      * @throws Exception
      */
-    protected function getHeaders(): array
+    public function getHeaders(): array
     {
         return ['Authorization' => 'Bearer ' . $this->getToken()];
     }
