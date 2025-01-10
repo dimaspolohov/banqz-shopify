@@ -8,12 +8,14 @@ use App\Services\Quidkey\Dto\BillingAddressDto;
 use App\Services\Quidkey\Dto\CreatePaymentDto;
 use App\Services\Quidkey\Dto\CustomerDto;
 use App\Services\Quidkey\PaymentService;
+use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class ShopifyController extends Controller
 {
@@ -54,6 +56,7 @@ class ShopifyController extends Controller
 
     public function payment() //PaymentCreateRequest $request, PaymentService $paymentService
     {
+        Log::info('Payment request received');
         return response()->json([
             'message' => 'OK',
         ]);
@@ -89,7 +92,15 @@ class ShopifyController extends Controller
 
         try {
             $paymentUrl = $paymentService->create($dto);
-        } catch (\Exception $exception) {
+
+            Log::info('Payment successfully created, payment url - ' . $paymentUrl);
+
+            return response()->json([
+                'redirect_url' => $paymentUrl,
+            ]);
+        } catch (Exception $exception) {
+            Log::error('Unable to create payment, error received - ' . $exception->getMessage());
+            abort(400, $exception->getMessage());
         }
     }
 
