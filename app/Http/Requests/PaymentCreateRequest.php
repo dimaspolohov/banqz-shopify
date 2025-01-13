@@ -2,7 +2,11 @@
 
 namespace App\Http\Requests;
 
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Support\Facades\Log;
+use JsonSchema\Exception\ValidationException;
 
 class PaymentCreateRequest extends FormRequest
 {
@@ -12,7 +16,7 @@ class PaymentCreateRequest extends FormRequest
             'id' => 'required|string',
             'gid' => 'required|string',
             'group' => 'required|string',
-            'session_id' => 'required|string',
+            'session_id' => 'string',
             'amount' => 'required|string',
             'currency' => 'required|string',
             'test' => 'required|bool',
@@ -21,9 +25,9 @@ class PaymentCreateRequest extends FormRequest
             'payment_method.data.cancel_url' => 'string',
             'proposed_at' => 'string',
             'customer.email' => 'required|string',
-            'customer.phone_number' => 'required|string',
+            'customer.phone_number' => 'string',
             'customer.locale' => 'required|string',
-            'customer.billing_address.given_name' => 'required|string',
+            'customer.billing_address.given_name' => 'string',
             'customer.billing_address.family_name' => 'required|string',
             'customer.billing_address.line1' => 'required|string',
             'customer.billing_address.line2' => 'string',
@@ -34,5 +38,19 @@ class PaymentCreateRequest extends FormRequest
             'customer.billing_address.phone_number' => 'string',
             'customer.billing_address.company' => 'string',
         ];
+    }
+
+    protected function failedValidation(Validator $validator)
+    {
+        $errors = $validator->errors();
+
+        Log::error('Request: ' . print_r($this->json(), true) . ' validation errors: ' . print_r($errors->messages(), true));
+
+        $response = response()->json([
+            'message' => 'Invalid data send',
+            'details' => $errors->messages(),
+        ], 422);
+
+        throw new HttpResponseException($response);
     }
 }

@@ -3,23 +3,33 @@
 namespace App\Services\Quidkey;
 
 use App\Models\Payment;
+use App\Models\User;
 use App\Services\Quidkey\Dto\CompletePaymentDto;
 use App\Services\Quidkey\Dto\CreatePaymentDto;
 use Exception;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class PaymentService
 {
     /**
      * @throws Exception
      */
-    public function create(CreatePaymentDto $dto, ApiService $apiService): string
+    public function create(CreatePaymentDto $dto, string $domain): string
     {
+        $shop = User::where('name', $domain)->first();
+
+        if (!$shop) {
+            throw new Exception("Shop not found");
+        }
+        $apiService = new ApiService($shop);
+
         $response = Http::withHeaders($apiService->getHeaders())
             ->post($apiService->getApiUrl() . '/payment-requests', $dto->toArray());
 
         if (!$response['success']) {
+            Log::info(print_r($response->json(), true));
             throw new Exception("Failed to create payment.");
         }
 

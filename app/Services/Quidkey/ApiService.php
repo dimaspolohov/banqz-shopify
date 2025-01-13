@@ -5,6 +5,7 @@ namespace App\Services\Quidkey;
 use Exception;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class ApiService
 {
@@ -16,9 +17,11 @@ class ApiService
     /**
      * @throws Exception
      */
-    public function __construct()
+    public function __construct($store = false)
     {
-        $store = Auth::user();
+        if (!$store) {
+            $store = Auth::user();
+        }
 
         if (empty($store->client_id)) {
             throw new Exception('Quidkey payment ID is not configured.');
@@ -56,9 +59,10 @@ class ApiService
             'client_secret' => $this->clientSecret,
         ];
 
-        $response = Http::asForm()->post($this->getApiUrl() . '/oauth2/token', $data);
+        $response = Http::post($this->getApiUrl() . '/oauth2/token', $data);
 
         if (!$response['success']) {
+            Log::info(print_r($response->json(), true));
             throw new Exception("Failed to obtain authorization token");
         }
 

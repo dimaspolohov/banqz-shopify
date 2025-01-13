@@ -7,7 +7,7 @@ class CustomerDto
     public function __construct(
         public string $name,
         public string $email,
-        public string $phone_number,
+        public ?string $phone_number,
     ) {
     }
 }

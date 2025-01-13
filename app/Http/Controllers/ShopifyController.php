@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Middleware\AuthRequest;
 use App\Http\Requests\PaymentCreateRequest;
 use App\Http\Requests\ShopUpdateRequest;
 use App\Services\Quidkey\Dto\BillingAddressDto;
@@ -38,6 +39,21 @@ class ShopifyController extends Controller
             $store->client_id = $request->client_id;
             $store->client_secret = $request->client_secret;
             $store->save();
+
+            $api = $store->api();
+
+            $result = $api->removeMiddleware('request:auth')
+                          ->addMiddleware(new AuthRequest($api), 'request:auth')
+                          ->graph(
+                              'mutation paymentsAppConfigure($externalHandle: String, $ready: Boolean!)
+                               { paymentsAppConfigure(externalHandle: $externalHandle, ready: $ready) 
+                               { userErrors { field message } paymentsAppConfiguration { ready } } }',
+                              ['externalHandle' => 'quidkey-checkout', 'ready' => true]
+                          );
+
+            if ($result['errors']) {
+                dd($result);
+            }
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
@@ -45,7 +61,7 @@ class ShopifyController extends Controller
         return back()->with('success', __('You credentials was successfully saved!'));
     }
 
-    public function methods(): \Illuminate\Http\JsonResponse
+    public function methods(): JsonResponse
     {
         return response()->json([
             'name' => 'Quidkey Checkout',
@@ -56,21 +72,21 @@ class ShopifyController extends Controller
         ]);
     }
 
-    public function payment() //PaymentCreateRequest $request, PaymentService $paymentService
+    public function payment(PaymentCreateRequest $request, PaymentService $paymentService)
     {
-        Log::info('Payment request received');
-        return response()->json([
-            'message' => 'OK',
-        ]);
-
         $input = $request->validated();
+
+        Log::info('Payment request received: ' . print_r($input, true));
+
         $billingData = $input['customer']['billing_address'];
 
         $dto = new CreatePaymentDto(
             customer: new CustomerDto(
-                name: $billingData['given_name'] . ' ' . $billingData['family_name'],
+                name:   !empty($billingData['given_name']) ?
+                    $billingData['family_name'] . ' ' . $billingData['given_name'] :
+                    $billingData['family_name'],
                 email: $input['customer']['email'],
-                phone_number: $input['customer']['phone_number']
+                phone_number: !empty($input['customer']['phone_number']) ?: ''
             ),
             billingAddress: new BillingAddressDto(
                 address_line1: $billingData['line1'],
@@ -78,15 +94,15 @@ class ShopifyController extends Controller
                 state_province: $billingData['province'],
                 country: $billingData['country_code'],
                 postal_code: $billingData['postal_code'],
-                company_name: $billingData['company'],
-                address_line2: $billingData['line2'],
+                company_name: !empty($billingData['company']) ?: '',
+                address_line2: !empty($billingData['line2']) ?: '',
             ),
             amount: floatval($input['amount']),
             order_id: $input['id'],
             success_url_redirect: route('payment.success', ['id' => $input['gid']]),
             fail_url_redirect: route('payment.failed', ['id' => $input['gid']]),
             group: $input['group'],
-            session_id: $input['session_id'],
+            session_id: !empty($input['session_id']) ?: '',
             gid: $input['gid'],
             currency: $input['currency'],
             locale: $input['customer']['locale'],
@@ -95,7 +111,7 @@ class ShopifyController extends Controller
         );
 
         try {
-            $paymentUrl = $paymentService->create($dto);
+            $paymentUrl = $paymentService->create($dto, $request->header('Shopify-Shop-Domain'));
 
             Log::info('Payment successfully created, payment url - ' . $paymentUrl);
 
