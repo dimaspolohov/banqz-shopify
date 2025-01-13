@@ -1,0 +1,20 @@
+# Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
+
+client_id = "a39a397ff610fd55b32d0de4945d65cb"
+application_url = "https://shopify-vm6.one-pix.dev/"
+embedded = false
+name = "Quidkey Checkout"
+handle = "quidkey-checkout"
+
+[webhooks]
+api_version = "2024-10"
+
+[auth]
+redirect_urls = [ "https://shopify-vm6.one-pix.dev/authenticate" ]
+
+[pos]
+embedded = false
+
+[build]
+dev_store_url = "qk-checkout.myshopify.com"
+include_config_on_deploy = true
