@@ -25,4 +25,3 @@ Route::prefix('/')
 
 Route::post('/payment_methods', [ShopifyController::class, 'methods']);
 Route::get('/payment/{id}/success', [ShopifyController::class, 'success'])->name('payment.success');
-Route::get('/payment/{id}/failed', [ShopifyController::class, 'failed'])->name('payment.failed');

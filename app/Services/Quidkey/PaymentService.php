@@ -2,6 +2,7 @@
 
 namespace App\Services\Quidkey;
 
+use App\Http\Middleware\AuthRequest;
 use App\Models\Payment;
 use App\Models\User;
 use App\Services\Quidkey\Dto\CompletePaymentDto;
@@ -10,6 +11,9 @@ use Exception;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Osiset\BasicShopifyAPI\BasicShopifyAPI;
+use Osiset\BasicShopifyAPI\Options;
+use Osiset\BasicShopifyAPI\Session;
 
 class PaymentService
 {
@@ -23,6 +27,19 @@ class PaymentService
         if (!$shop) {
             throw new Exception("Shop not found");
         }
+
+        $payment = Payment::updateOrCreate(
+            [
+                'payment_id' => $dto->gid
+            ],
+            [
+                'user_id' => $shop->id,
+                'status' => Payment::STATUS_PENDING,
+            ]
+        );
+
+        $dto->success_url_redirect = route('payment.success', ['id' => $payment->id]);
+
         $apiService = new ApiService($shop);
 
         $response = Http::withHeaders($apiService->getHeaders())
@@ -35,16 +52,6 @@ class PaymentService
         }
 
         Log::info(print_r($response['data'], true));
-
-        Payment::updateOrCreate(
-            [
-                'payment_id' => $dto->gid
-            ],
-            [
-                'user_id' => $shop->id,
-                'status' => Payment::STATUS_PENDING,
-            ]
-        );
 
         if (!empty($response['data']['payment_link'])) {
             $link = $response['data']['payment_link'];
@@ -74,12 +81,28 @@ class PaymentService
 
     public function success(string $id): bool|string
     {
-        $payment = Payment::where('payment_id', '=', $id)->firstOrFail();
+        $payment = Payment::find($id);
 
         if ($payment) {
             if ($payment->status == Payment::STATUS_COMPLETED) {
-                //$shop = Auth::user();
-                //$shop->api()->graph(...);
+                $options = new Options();
+                $options->setVersion('2024-10');
+                $api = new BasicShopifyAPI($options);
+                $api->setSession(new Session($payment->user()->name, $payment->user()->password));
+
+                $result = $api->removeMiddleware('request:auth')
+                              ->addMiddleware(new AuthRequest($api), 'request:auth')
+                              ->graph(
+                                  'mutation paymentSessionResolve(
+                               $authentication: PaymentSessionThreeDSecureAuthentication,
+                               $authorizationExpiresAt: DateTime,
+                               $id: ID!, $networkTransactionId: String
+                               )
+                               { paymentSessionResolve(id: $id, networkTransactionId: $networkTransactionId) 
+                               { userErrors { field message } paymentSession { nextAction } } }',
+                                  ['id' => $payment->payment_id, 'networkTransactionId' => $payment->id]
+                              );
+                dd($result);
                 return 'Get redirect url from shopify';
             }
         }

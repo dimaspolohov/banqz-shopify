@@ -41,6 +41,7 @@ class ShopifyController extends Controller
             $store->save();
 
             $api = $store->api();
+            dd($api->getSession());
 
             $result = $api->removeMiddleware('request:auth')
                           ->addMiddleware(new AuthRequest($api), 'request:auth')
@@ -99,8 +100,8 @@ class ShopifyController extends Controller
             ),
             amount: floatval($input['amount']),
             order_id: $input['id'],
-            success_url_redirect: route('payment.success', ['id' => $input['gid']]),
-            fail_url_redirect: route('payment.failed', ['id' => $input['gid']]),
+            success_url_redirect: '',
+            fail_url_redirect: $input['payment_method']['data']['cancel_url'],
             group: $input['group'],
             session_id: !empty($input['session_id']) ?: '',
             gid: $input['gid'],
@@ -150,21 +151,6 @@ class ShopifyController extends Controller
         Log::info('Success page opened by order №' . $id);
 
         $redirectUrl = $paymentService->success($id);
-
-        if ($redirectUrl) {
-            return redirect($redirectUrl);
-        }
-
-        return response()->json([
-            'success' => true,
-        ]);
-    }
-
-    public function failed(string $id, PaymentService $paymentService)
-    {
-        Log::info('Failed page opened by order №' . $id);
-
-        $redirectUrl = $paymentService->failed($id);
 
         if ($redirectUrl) {
             return redirect($redirectUrl);

@@ -22,7 +22,7 @@ class PaymentCreateRequest extends FormRequest
             'test' => 'required|bool',
             'merchant_locale' => 'required|string',
             'payment_method.type' => 'string',
-            'payment_method.data.cancel_url' => 'string',
+            'payment_method.data.cancel_url' => 'required|string',
             'proposed_at' => 'string',
             'customer.email' => 'required_if:customer.phone_number,null|string',
             'customer.phone_number' => 'required_if:customer.email,null|string',
