@@ -62,10 +62,10 @@ class ApiService
         $response = Http::post($this->getApiUrl() . '/oauth2/token', $data);
 
         if (!$response['success']) {
-            Log::info(print_r($response->json(), true));
+            Log::error(print_r($response->json(), true));
             throw new Exception("Failed to obtain authorization token");
         }
-
+        Log::info('Token was received - ' . $response['data']['access_token']);
         self::$token = $response['data']['access_token'];
     }
 

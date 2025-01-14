@@ -16,7 +16,7 @@ refund_session_url = "https://shopify-vm6.one-pix.dev/api/refund"
 supports_oversell_protection = false
 # List of ISO 3166 (alpha-2) country codes your app is available for installation by merchants. Learn more:
 # https://www.iso.org/iso-3166-country-codes.html
-supported_countries = ["US"]
+supported_countries = ["GB"]
 
 
 supported_payment_methods = ["visa", "master"]

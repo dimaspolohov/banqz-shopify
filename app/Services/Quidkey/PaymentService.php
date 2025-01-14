@@ -29,21 +29,30 @@ class PaymentService
             ->post($apiService->getApiUrl() . '/payment-requests', $dto->toArray());
 
         if (!$response['success']) {
-            Log::info(print_r($response->json(), true));
+            Log::error(print_r($dto->toArray(), true));
+            Log::error(print_r($response->json(), true));
             throw new Exception("Failed to create payment.");
         }
+
+        Log::info(print_r($response['data'], true));
 
         Payment::updateOrCreate(
             [
                 'payment_id' => $dto->gid
             ],
             [
-                'user_id' => Auth::id(),
+                'user_id' => $shop->id,
                 'status' => Payment::STATUS_PENDING,
             ]
         );
 
-        return $response['data']['redirect_url'];
+        if (!empty($response['data']['payment_link'])) {
+            $link = $response['data']['payment_link'];
+        } else {
+            $link = $response['data']['redirect_url'];
+        }
+
+        return $link;
     }
 
     public function complete(CompletePaymentDto $dto): void

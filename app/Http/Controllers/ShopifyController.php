@@ -85,8 +85,8 @@ class ShopifyController extends Controller
                 name:   !empty($billingData['given_name']) ?
                     $billingData['family_name'] . ' ' . $billingData['given_name'] :
                     $billingData['family_name'],
-                email: $input['customer']['email'],
-                phone_number: !empty($input['customer']['phone_number']) ?: ''
+                email: !empty($input['customer']['email']) ? $input['customer']['email'] : 'shopify@test.ru',
+                phone_number: !empty($input['customer']['phone_number']) ? $input['customer']['phone_number'] : ''
             ),
             billingAddress: new BillingAddressDto(
                 address_line1: $billingData['line1'],
@@ -107,7 +107,7 @@ class ShopifyController extends Controller
             currency: $input['currency'],
             locale: $input['customer']['locale'],
             platform: 'Shopify',
-            test_transaction: $input['test'],
+            test_transaction: (bool)$input['test'],
         );
 
         try {
@@ -133,7 +133,7 @@ class ShopifyController extends Controller
 
     public function complete(Request $request, PaymentService $paymentService): JsonResponse
     {
-        Log::info('Payment webhook received: ' . print_r($request, true));
+        Log::info('Payment webhook received: ' . print_r($request->json(), true));
 
         $paymentService->complete(new CompletePaymentDto(
             id: $request->gid,
