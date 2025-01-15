@@ -486,4 +486,6 @@ return [
     |
     */
     'frontend_engine' => env('SHOPIFY_FRONTEND_ENGINE', 'BLADE'),
+
+    'provider_id' => env('SHOPIFY_PAYMENT_PROVIDER_ID', '86736897'),
 ];

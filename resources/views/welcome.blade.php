@@ -36,7 +36,7 @@
                         @if (!empty($success))
                             <div class="alert alert-success alert-dismissible fade show d-flex justify-content-between align-items-sm-center "
                                  role="alert">
-                                <p class="text-white mb-0">{{ $success }}</p>
+                                <p class="text-white mb-0">{!! $success !!}</p>
                             </div>
                         @endif
                         @if (!empty($formErrors))

@@ -14,7 +14,6 @@ use App\Services\Quidkey\Dto\CustomerDto;
 use App\Services\Quidkey\PaymentService;
 use Exception;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Contracts\Foundation\Application;
@@ -61,7 +60,14 @@ class ShopifyController extends Controller
             return view('welcome', ['store' => $store, 'formErrors' => [['message' => $e->getMessage()]]]);
         }
 
-        return view('welcome', ['store' => $store, 'success' => __('You credentials was successfully saved!')]);
+        $storeName = explode('.', $store->name)[0];
+        $app_link = "https://admin.shopify.com/store/" . $storeName .
+                    "/settings/payments/alternative-providers/" . config('shopify-app.provider_id');
+
+        return view('welcome', [
+            'store' => $store,
+            'success' => 'You credentials was successfully saved, activate you app <a target="_blank" href="' . $app_link . '">here</a>'
+        ]);
     }
 
     public function methods(): JsonResponse
