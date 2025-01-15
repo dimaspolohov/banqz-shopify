@@ -66,7 +66,7 @@ class ShopifyController extends Controller
 
         return view('welcome', [
             'store' => $store,
-            'success' => 'You credentials was successfully saved, activate you app <a target="_blank" href="' . $app_link . '">here</a>'
+            'success' => 'Credentials was saved, activate you app <a target="_blank" href="' . $app_link . '">here</a>'
         ]);
     }
 

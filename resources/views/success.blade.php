@@ -11,13 +11,13 @@
             @if (!empty($success))
                 <div class="alert alert-success alert-dismissible fade show d-flex justify-content-between align-items-sm-center "
                      role="alert">
-                    <p class="text-white mb-0">{{ $success }}</p>
+                    <p style="color: green" class="text-white mb-0">{{ $success }}</p>
                 </div>
             @endif
             @if (!empty($formErrors))
                 @foreach($formErrors as $error)
                     <div class="alert alert-danger" role="alert">
-                        <p class="text-white mb-0">{{ $error['message'] }}</p>
+                        <p style="color: red" class="text-white mb-0">{{ $error['message'] }}</p>
                     </div>
                 @endforeach
             @endif
