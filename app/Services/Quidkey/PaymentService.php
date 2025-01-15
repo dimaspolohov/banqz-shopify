@@ -35,6 +35,7 @@ class PaymentService
             [
                 'user_id' => $shop->id,
                 'status' => Payment::STATUS_PENDING,
+                'cancel_url' => $dto->fail_url_redirect,
             ]
         );
 
@@ -67,11 +68,11 @@ class PaymentService
         $payment = Payment::where('payment_id', '=', $dto->id)->firstOrFail();
 
         if ($payment) {
-            if ($dto->status == 'completed') {
+            if ($dto->status == 'SUCCESS') {
                 $payment->status = Payment::STATUS_COMPLETED;
             }
 
-            if ($dto->status == 'failed') {
+            if ($dto->status == 'FAILED') {
                 $payment->status = Payment::STATUS_FAILED;
             }
 
@@ -79,35 +80,40 @@ class PaymentService
         }
     }
 
-    public function success(string $id): bool|string
+    /**
+     * @throws Exception
+     */
+    public function success(Payment $payment): string
     {
-        $payment = Payment::find($id);
+        $options = new Options();
+        $options->setVersion('2024-10');
+        $api = new BasicShopifyAPI($options);
+        $api->setSession(new Session($payment->user->name, $payment->user->password));
 
-        if ($payment) {
-            if ($payment->status == Payment::STATUS_COMPLETED) {
-                $options = new Options();
-                $options->setVersion('2024-10');
-                $api = new BasicShopifyAPI($options);
-                $api->setSession(new Session($payment->user()->name, $payment->user()->password));
-
-                $result = $api->removeMiddleware('request:auth')
-                              ->addMiddleware(new AuthRequest($api), 'request:auth')
-                              ->graph(
-                                  'mutation paymentSessionResolve(
-                               $authentication: PaymentSessionThreeDSecureAuthentication,
-                               $authorizationExpiresAt: DateTime,
-                               $id: ID!, $networkTransactionId: String
-                               )
-                               { paymentSessionResolve(id: $id, networkTransactionId: $networkTransactionId) 
-                               { userErrors { field message } paymentSession { nextAction } } }',
-                                  ['id' => $payment->payment_id, 'networkTransactionId' => $payment->id]
-                              );
-                dd($result);
-                return 'Get redirect url from shopify';
-            }
+        $result = $api->removeMiddleware('request:auth')
+                      ->addMiddleware(new AuthRequest($api), 'request:auth')
+                      ->graph(
+                          'mutation paymentSessionResolve( $id: ID!, $networkTransactionId: String )
+                       { paymentSessionResolve(id: $id, networkTransactionId: $networkTransactionId) 
+                       { userErrors { field message } paymentSession { nextAction 
+                       { action context { ... on PaymentSessionActionsRedirect { redirectUrl } } } } } }',
+                          ['id' => $payment->payment_id, 'networkTransactionId' => strval($payment->id)]
+                      );
+        if ($result['errors']) {
+            throw new Exception($result['errors'][0]['message']);
         }
 
-        return false;
+        if (empty($result['body']['data']['paymentSessionResolve']['paymentSession'])) {
+            throw new Exception('Payment session not received, please back to shop and try again.');
+        }
+
+        $paymentSession = $result['body']['data']['paymentSessionResolve']['paymentSession'];
+
+        if (empty($paymentSession['nextAction']['context']['redirectUrl'])) {
+            throw new Exception('Success URL not received, please back to shop and try again.');
+        }
+
+        return $paymentSession['nextAction']['context']['redirectUrl'];
     }
 
     public function failed(string $id): bool|string

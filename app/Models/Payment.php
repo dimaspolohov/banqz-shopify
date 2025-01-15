@@ -18,6 +18,7 @@ class Payment extends Model
         'user_id',
         'payment_id',
         'status',
+        'cancel_url',
     ];
 
     public function user(): BelongsTo

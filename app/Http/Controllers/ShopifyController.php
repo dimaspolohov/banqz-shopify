@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Http\Middleware\AuthRequest;
+use App\Http\Requests\PaymentCompleteRequest;
 use App\Http\Requests\PaymentCreateRequest;
 use App\Http\Requests\ShopUpdateRequest;
+use App\Models\Payment;
 use App\Services\Quidkey\Dto\BillingAddressDto;
 use App\Services\Quidkey\Dto\CompletePaymentDto;
 use App\Services\Quidkey\Dto\CreatePaymentDto;
@@ -16,6 +18,7 @@ use Illuminate\Http\Request;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Routing\Redirector;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Http\JsonResponse;
@@ -32,7 +35,7 @@ class ShopifyController extends Controller
         return view('welcome', compact('store'));
     }
 
-    public function store(ShopUpdateRequest $request): RedirectResponse
+    public function store(ShopUpdateRequest $request): Application|Factory|View
     {
         try {
             $store = Auth::user();
@@ -41,7 +44,6 @@ class ShopifyController extends Controller
             $store->save();
 
             $api = $store->api();
-            dd($api->getSession());
 
             $result = $api->removeMiddleware('request:auth')
                           ->addMiddleware(new AuthRequest($api), 'request:auth')
@@ -53,13 +55,13 @@ class ShopifyController extends Controller
                           );
 
             if ($result['errors']) {
-                dd($result);
+                return view('welcome', ['store' => $store, 'formErrors' => $result['errors']]);
             }
         } catch (\Exception $e) {
-            return back()->with('error', $e->getMessage());
+            return view('welcome', ['store' => $store, 'formErrors' => [['message' => $e->getMessage()]]]);
         }
 
-        return back()->with('success', __('You credentials was successfully saved!'));
+        return view('welcome', ['store' => $store, 'success' => __('You credentials was successfully saved!')]);
     }
 
     public function methods(): JsonResponse
@@ -68,6 +70,7 @@ class ShopifyController extends Controller
             'name' => 'Quidkey Checkout',
             'handle' => 'quidkey-checkout',
             'type' => 'redirect',
+            'supported_currencies' => ["GBP"],
             'supported_card_brands' => ["visa", "mastercard"],
             'fields' => [],
         ]);
@@ -125,14 +128,7 @@ class ShopifyController extends Controller
         }
     }
 
-    public function refund(Request $request)
-    {
-        return response()->json([
-            'success' => true,
-        ]);
-    }
-
-    public function complete(Request $request, PaymentService $paymentService): JsonResponse
+    public function complete(PaymentCompleteRequest $request, PaymentService $paymentService): JsonResponse
     {
         Log::info('Payment webhook received: ' . print_r($request->json(), true));
 
@@ -146,18 +142,36 @@ class ShopifyController extends Controller
         ]);
     }
 
-    public function success(string $id, PaymentService $paymentService)
+    /**
+     * @throws Exception
+     */
+    public function success(string $id, PaymentService $paymentService): Factory|View|RedirectResponse|Redirector
     {
         Log::info('Success page opened by order №' . $id);
-
-        $redirectUrl = $paymentService->success($id);
-
-        if ($redirectUrl) {
-            return redirect($redirectUrl);
+        $payment = Payment::findOrFail($id);
+        if (!$payment) {
+            return view('success', ['fail_url' => $payment, 'formErrors' => [['message' => 'Payment not found.']]]);
         }
 
-        return response()->json([
-            'success' => true,
-        ]);
+        if ($payment->status != Payment::STATUS_COMPLETED) {
+            return view(
+                'success',
+                ['fail_url' => $payment, 'formErrors' => [['message' => 'Payment not completed please try again.']]]
+            );
+        }
+
+        try {
+            $redirectUrl = $paymentService->success($payment);
+            if ($redirectUrl) {
+                return redirect($redirectUrl);
+            }
+        } catch (Exception $exception) {
+            return view('success', ['fail_url' => $payment, 'formErrors' => [['message' => $exception->getMessage()]]]);
+        }
+
+        return view(
+            'success',
+            ['fail_url' => $payment, 'formErrors' => [['message' => 'Failed to complete payment.']]]
+        );
     }
 }

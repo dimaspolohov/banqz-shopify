@@ -44,7 +44,8 @@ class PaymentCreateRequest extends FormRequest
     {
         $errors = $validator->errors();
 
-        Log::error('Request: ' . print_r($this->json(), true) . ' validation errors: ' . print_r($errors->messages(), true));
+        Log::error('Request: ' . print_r($this->json(), true) .
+                   ' validation errors: ' . print_r($errors->messages(), true));
 
         $response = response()->json([
             'message' => 'Invalid data send',

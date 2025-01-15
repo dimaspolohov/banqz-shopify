@@ -31,9 +31,21 @@
             </div>
 
             <div class="mt-8 bg-white dark:bg-gray-800 overflow-hidden shadow sm:rounded-lg">
-                @if(session()->has('error') || session()->has('success'))
+                @if(!empty($formErrors) || !empty($success))
                     <div id="alert" class="p-6">
-                        @include('alert')
+                        @if (!empty($success))
+                            <div class="alert alert-success alert-dismissible fade show d-flex justify-content-between align-items-sm-center "
+                                 role="alert">
+                                <p class="text-white mb-0">{{ $success }}</p>
+                            </div>
+                        @endif
+                        @if (!empty($formErrors))
+                            @foreach($formErrors as $error)
+                                    <div class="alert alert-danger" role="alert">
+                                        <p class="text-white mb-0">{{ $error['message'] }}</p>
+                                    </div>
+                            @endforeach
+                        @endif
                     </div>
                 @endif
                 <form method="POST" action="{{route('shopify.store')}}" class="grid grid-cols-1">
