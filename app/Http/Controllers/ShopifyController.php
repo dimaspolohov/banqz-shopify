@@ -149,10 +149,14 @@ class ShopifyController extends Controller
     /**
      * @throws Exception
      */
-    public function success(Payment $payment, PaymentService $paymentService): string
+    public function success(Payment $payment, PaymentService $paymentService): Factory|View|string
     {
         if ($payment->status != Payment::STATUS_COMPLETED) {
-            return redirect($paymentService->failed('Payment not completed please try again.', $payment));
+            $fail_url = $paymentService->failed('Payment not completed please try again.', $payment);
+            return view(
+                'success',
+                ['fail_url' => $fail_url, 'formErrors' => [['message' => 'Payment not completed please try again.']]]
+            );
         }
 
         try {
@@ -161,9 +165,16 @@ class ShopifyController extends Controller
                 return redirect($redirectUrl);
             }
         } catch (Exception $exception) {
-            dd($exception->getMessage());
+            return view(
+                'success',
+                ['fail_url' => $payment->cancel_url, 'formErrors' => [['message' => $exception->getMessage()]]]
+            );
         }
 
-        return redirect($paymentService->failed('Payment not completed please try again.', $payment));
+        $fail_url = $paymentService->failed('Payment processing failed please try again.', $payment);
+        return view(
+            'success',
+            ['fail_url' => $fail_url, 'formErrors' => [['message' => 'Failed to complete payment.']]]
+        );
     }
 }

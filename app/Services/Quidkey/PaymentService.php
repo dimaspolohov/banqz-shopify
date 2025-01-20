@@ -2,18 +2,13 @@
 
 namespace App\Services\Quidkey;
 
-use App\Http\Middleware\AuthRequest;
 use App\Models\Payment;
 use App\Models\User;
 use App\Services\Quidkey\Dto\CompletePaymentDto;
 use App\Services\Quidkey\Dto\CreatePaymentDto;
 use Exception;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Osiset\BasicShopifyAPI\BasicShopifyAPI;
-use Osiset\BasicShopifyAPI\Options;
-use Osiset\BasicShopifyAPI\Session;
 
 class PaymentService
 {
