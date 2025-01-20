@@ -109,8 +109,6 @@ class ShopifyController extends Controller
             ),
             amount: floatval($input['amount']),
             order_id: $input['id'],
-            success_url_redirect: '',
-            fail_url_redirect: $input['payment_method']['data']['cancel_url'],
             group: $input['group'],
             session_id: !empty($input['session_id']) ?: '',
             gid: $input['gid'],
@@ -121,7 +119,7 @@ class ShopifyController extends Controller
         );
 
         try {
-            $paymentUrl = $paymentService->create($dto, $request->header('Shopify-Shop-Domain'));
+            $paymentUrl = $paymentService->create($dto, $request->header('Shopify-Shop-Domain'), $input['payment_method']['data']['cancel_url']);
 
             Log::info('Payment successfully created, payment url - ' . $paymentUrl);
 
@@ -151,19 +149,10 @@ class ShopifyController extends Controller
     /**
      * @throws Exception
      */
-    public function success(string $id, PaymentService $paymentService): Factory|View|RedirectResponse|Redirector
+    public function success(Payment $payment, PaymentService $paymentService): string
     {
-        Log::info('Success page opened by order №' . $id);
-        $payment = Payment::findOrFail($id);
-        if (!$payment) {
-            return view('success', ['fail_url' => $payment, 'formErrors' => [['message' => 'Payment not found.']]]);
-        }
-
         if ($payment->status != Payment::STATUS_COMPLETED) {
-            return view(
-                'success',
-                ['fail_url' => $payment, 'formErrors' => [['message' => 'Payment not completed please try again.']]]
-            );
+            return redirect($paymentService->failed('Payment not completed please try again.', $payment));
         }
 
         try {
@@ -172,12 +161,9 @@ class ShopifyController extends Controller
                 return redirect($redirectUrl);
             }
         } catch (Exception $exception) {
-            return view('success', ['fail_url' => $payment, 'formErrors' => [['message' => $exception->getMessage()]]]);
+            dd($exception->getMessage());
         }
 
-        return view(
-            'success',
-            ['fail_url' => $payment, 'formErrors' => [['message' => 'Failed to complete payment.']]]
-        );
+        return redirect($paymentService->failed('Payment not completed please try again.', $payment));
     }
 }

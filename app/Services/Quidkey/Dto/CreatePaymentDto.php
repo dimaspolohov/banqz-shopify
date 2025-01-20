@@ -9,8 +9,6 @@ class CreatePaymentDto
         public BillingAddressDto $billingAddress,
         public int $amount,
         public string $order_id,
-        public string $success_url_redirect,
-        public string $fail_url_redirect,
         public ?string $group,
         public ?string $session_id,
         public ?string $gid,
@@ -19,6 +17,8 @@ class CreatePaymentDto
         public ?string $platform = 'Shopify',
         public ?string $device_type = 'mobile',
         public ?bool $test_transaction = false,
+        public ?string $success_url_redirect = null,
+        public ?string $fail_url_redirect = null,
     ) {
     }
 

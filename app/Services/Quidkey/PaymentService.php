@@ -20,7 +20,7 @@ class PaymentService
     /**
      * @throws Exception
      */
-    public function create(CreatePaymentDto $dto, string $domain): string
+    public function create(CreatePaymentDto $dto, string $domain, string $cancelUrl): string
     {
         $shop = User::where('name', $domain)->first();
 
@@ -35,11 +35,12 @@ class PaymentService
             [
                 'user_id' => $shop->id,
                 'status' => Payment::STATUS_PENDING,
-                'cancel_url' => $dto->fail_url_redirect,
+                'cancel_url' => $cancelUrl,
             ]
         );
 
-        $dto->success_url_redirect = route('payment.success', ['id' => $payment->id]);
+        $dto->success_url_redirect = route('payment.success', ['payment' => $payment->id]);
+        $dto->fail_url_redirect = route('payment.success', ['payment' => $payment->id]);
 
         $apiService = new ApiService($shop);
 
@@ -72,7 +73,7 @@ class PaymentService
                 $payment->status = Payment::STATUS_COMPLETED;
             }
 
-            if ($dto->status == 'FAILED') {
+            if ($dto->status == 'FAILURE') {
                 $payment->status = Payment::STATUS_FAILED;
             }
 
@@ -85,20 +86,15 @@ class PaymentService
      */
     public function success(Payment $payment): string
     {
-        $options = new Options();
-        $options->setVersion('2024-10');
-        $api = new BasicShopifyAPI($options);
-        $api->setSession(new Session($payment->user->name, $payment->user->password));
-
-        $result = $api->removeMiddleware('request:auth')
-                      ->addMiddleware(new AuthRequest($api), 'request:auth')
-                      ->graph(
-                          'mutation paymentSessionResolve( $id: ID!, $networkTransactionId: String )
+        $shopify = new ShopifyService($payment);
+        $result = $shopify->api()->graph(
+            'mutation paymentSessionResolve( $id: ID!, $networkTransactionId: String )
                        { paymentSessionResolve(id: $id, networkTransactionId: $networkTransactionId) 
                        { userErrors { field message } paymentSession { nextAction 
                        { action context { ... on PaymentSessionActionsRedirect { redirectUrl } } } } } }',
-                          ['id' => $payment->payment_id, 'networkTransactionId' => strval($payment->id)]
-                      );
+            ['id' => $payment->payment_id, 'networkTransactionId' => strval($payment->id)]
+        );
+
         if ($result['errors']) {
             throw new Exception($result['errors'][0]['message']);
         }
@@ -116,16 +112,33 @@ class PaymentService
         return $paymentSession['nextAction']['context']['redirectUrl'];
     }
 
-    public function failed(string $id): bool|string
+    public function failed(string $message, Payment $payment): string
     {
-        $payment = Payment::where('payment_id', '=', $id)->firstOrFail();
-
-        if ($payment) {
-            if ($payment->status == Payment::STATUS_FAILED) {
-                return 'Get redirect url from shopify';
-            }
+        $shopify = new ShopifyService($payment);
+        $result = $shopify->api()->graph(
+            'mutation paymentSessionReject( $id: ID!, $reason: PaymentSessionRejectionReasonInput! )
+                       { paymentSessionReject(id: $id, reason: $reason) 
+                       { userErrors { field message } paymentSession { nextAction 
+                       { action context { ... on PaymentSessionActionsRedirect { redirectUrl } } } } } }',
+            [
+              'id' => $payment->payment_id,
+              'reason' => ['code' => 'PROCESSING_ERROR', 'merchantMessage' => $message]
+            ]
+        );
+        if ($result['errors']) {
+            throw new Exception($result['errors'][0]['message']);
         }
 
-        return false;
+        if (empty($result['body']['data']['paymentSessionReject']['paymentSession'])) {
+            throw new Exception('Payment session not received, please back to shop and try again.');
+        }
+
+        $paymentSession = $result['body']['data']['paymentSessionReject']['paymentSession'];
+
+        if (empty($paymentSession['nextAction']['context']['redirectUrl'])) {
+            throw new Exception('Success URL not received, please back to shop and try again.');
+        }
+
+        return $paymentSession['nextAction']['context']['redirectUrl'];
     }
 }
