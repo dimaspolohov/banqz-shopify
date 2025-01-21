@@ -13,7 +13,7 @@ use Osiset\BasicShopifyAPI\Middleware\AbstractMiddleware;
  * Ensures we have the proper request for private and public calls.
  * Also modifies issues with redirects.
  */
-class AuthRequest extends AbstractMiddleware
+class AuthPaymentsRequest extends AbstractMiddleware
 {
     use IsRequestType;
 

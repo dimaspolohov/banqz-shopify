@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Middleware\AuthRequest;
+use App\Http\Middleware\AuthPaymentsRequest;
 use App\Http\Requests\PaymentCompleteRequest;
 use App\Http\Requests\PaymentCreateRequest;
 use App\Http\Requests\ShopUpdateRequest;
@@ -12,19 +12,18 @@ use App\Services\Quidkey\Dto\CompletePaymentDto;
 use App\Services\Quidkey\Dto\CreatePaymentDto;
 use App\Services\Quidkey\Dto\CustomerDto;
 use App\Services\Quidkey\PaymentService;
+use App\Services\Quidkey\ShopifyService;
 use Exception;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Contracts\Foundation\Application;
-use Illuminate\Routing\Redirector;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Http\JsonResponse;
 
 class ShopifyController extends Controller
 {
-    public function __construct()
+    public function __construct(private ShopifyService $shopifyService)
     {
     }
 
@@ -42,10 +41,8 @@ class ShopifyController extends Controller
             $store->client_secret = $request->client_secret;
             $store->save();
 
-            $api = $store->api();
 
-            $result = $api->removeMiddleware('request:auth')
-                          ->addMiddleware(new AuthRequest($api), 'request:auth')
+            $result = $this->shopifyService->byStore($store)->payment()->api()
                           ->graph(
                               'mutation paymentsAppConfigure($externalHandle: String, $ready: Boolean!)
                                { paymentsAppConfigure(externalHandle: $externalHandle, ready: $ready) 
@@ -119,7 +116,8 @@ class ShopifyController extends Controller
         );
 
         try {
-            $paymentUrl = $paymentService->create($dto, $request->header('Shopify-Shop-Domain'), $input['payment_method']['data']['cancel_url']);
+            $paymentUrl = $paymentService
+                ->create($dto, $request->header('Shopify-Shop-Domain'), $input['payment_method']['data']['cancel_url']);
 
             Log::info('Payment successfully created, payment url - ' . $paymentUrl);
 

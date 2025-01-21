@@ -12,6 +12,10 @@ use Illuminate\Support\Facades\Log;
 
 class PaymentService
 {
+    public function __construct(private ShopifyService $shopifyService)
+    {
+    }
+
     /**
      * @throws Exception
      */
@@ -81,8 +85,7 @@ class PaymentService
      */
     public function success(Payment $payment): string
     {
-        $shopify = new ShopifyService($payment);
-        $result = $shopify->api()->graph(
+        $result = $this->shopifyService->byPayment($payment)->payment()->api()->graph(
             'mutation paymentSessionResolve( $id: ID!, $networkTransactionId: String )
                        { paymentSessionResolve(id: $id, networkTransactionId: $networkTransactionId) 
                        { userErrors { field message } paymentSession { nextAction 
@@ -109,8 +112,7 @@ class PaymentService
 
     public function failed(string $message, Payment $payment): string
     {
-        $shopify = new ShopifyService($payment);
-        $result = $shopify->api()->graph(
+        $result = $this->shopifyService->byPayment($payment)->payment()->api()->graph(
             'mutation paymentSessionReject( $id: ID!, $reason: PaymentSessionRejectionReasonInput! )
                        { paymentSessionReject(id: $id, reason: $reason) 
                        { userErrors { field message } paymentSession { nextAction 
