@@ -14,6 +14,7 @@ use App\Services\Quidkey\Dto\CustomerDto;
 use App\Services\Quidkey\PaymentService;
 use App\Services\Quidkey\ShopifyService;
 use Exception;
+use Illuminate\Http\Request;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Contracts\Foundation\Application;
@@ -77,6 +78,11 @@ class ShopifyController extends Controller
             'supported_card_brands' => ["visa", "mastercard"],
             'fields' => [],
         ]);
+    }
+
+    public function customization(Request $request): void
+    {
+        Log::info('Payment customization received: ' . print_r($request->json(), true));
     }
 
     public function payment(PaymentCreateRequest $request, PaymentService $paymentService)
