@@ -19,7 +19,7 @@ supports_oversell_protection = false
 supported_countries = ["GB"]
 
 
-supported_payment_methods = ["visa", "master"]
+supported_payment_methods = ["barclays", "santander", "lloyds"]
 supports_3ds = false
 supports_installments = false
 supports_deferred_payments = false
