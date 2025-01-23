@@ -175,17 +175,17 @@ class ShopifyController extends Controller
             if ($redirectUrl) {
                 return redirect($redirectUrl);
             }
+
+            $fail_url = $paymentService->failed('Payment processing failed please try again.', $payment);
+            return view(
+                'success',
+                ['fail_url' => $fail_url, 'formErrors' => [['message' => 'Failed to complete payment.']]]
+            );
         } catch (Exception $exception) {
             return view(
                 'success',
                 ['fail_url' => $payment->cancel_url, 'formErrors' => [['message' => $exception->getMessage()]]]
             );
         }
-
-        $fail_url = $paymentService->failed('Payment processing failed please try again.', $payment);
-        return view(
-            'success',
-            ['fail_url' => $fail_url, 'formErrors' => [['message' => 'Failed to complete payment.']]]
-        );
     }
 }
