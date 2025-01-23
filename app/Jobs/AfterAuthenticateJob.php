@@ -9,6 +9,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Osiset\ShopifyApp\Contracts\ShopModel as IShopModel;
@@ -48,7 +49,8 @@ class AfterAuthenticateJob implements ShouldQueue
     {
         $shopify = new ShopifyService();
         $api = $shopify->byStore($this->shop)->api();
-        $api->graph('{ orders (first: 1) { edges { node { id } } } }');
+        $date = Carbon::now()->subDays(60)->toDateString();
+        $result = $api->graph('{ orders (first: 100, query: "updated_at:>' . $date . '") { edges { node { customer { paymentMethods { nodes { instrument { CustomerCreditCard { brand } } } } } } } } }');
         return true;
     }
 }

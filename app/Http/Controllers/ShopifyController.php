@@ -18,6 +18,7 @@ use Illuminate\Http\Request;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Http\JsonResponse;
@@ -42,7 +43,13 @@ class ShopifyController extends Controller
             $store->client_secret = $request->client_secret;
             $store->save();
 
+            $date = Carbon::now()->subDays(60)->toDateString();
 
+            /*$result = $this->shopifyService->byStore($store)->api()
+                            ->graph(
+                                '{ orders (first: 100, query: "updated_at:>' . $date . '") { edges { node { customer { paymentMethods { nodes { instrument { CustomerCreditCard { brand } } } } } } } } }'
+                            );
+            dd($result);*/
             $result = $this->shopifyService->byStore($store)->payment()->api()
                           ->graph(
                               'mutation paymentsAppConfigure($externalHandle: String, $ready: Boolean!)
