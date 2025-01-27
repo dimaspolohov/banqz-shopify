@@ -46,7 +46,11 @@ class ApiService
      */
     public function getHeaders(): array
     {
-        return ['Authorization' => 'Bearer ' . $this->getToken()];
+        return [
+            'Authorization' => 'Bearer ' . $this->getToken(),
+            'Content-Type' => 'application/json',
+            'accept' => 'application/json'
+        ];
     }
 
     /**

@@ -9,6 +9,9 @@ use App\Services\Quidkey\Dto\CreatePaymentDto;
 use Exception;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use JetBrains\PhpStorm\NoReturn;
+use Osiset\BasicShopifyAPI\ResponseAccess;
+use Osiset\ShopifyApp\Contracts\ShopModel as IShopModel;
 
 class PaymentService
 {
@@ -77,6 +80,23 @@ class PaymentService
             }
 
             $payment->save();
+        }
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[NoReturn]
+    public function import(ResponseAccess $orders, IShopModel $shop): void
+    {
+        $apiService = new ApiService($shop);
+        $response = Http::asJson()->withHeaders($apiService->getHeaders())
+                        ->withBody(json_encode(['orders' => $orders->toArray()]), 'application/json')
+                        ->post($apiService->getApiUrl() . '/shopify-orders/bulk');
+
+        if (!$response['success']) {
+            Log::error('Orders import error - ' . print_r($orders->toArray(), true));
+            Log::error(print_r($response->json(), true));
         }
     }
 

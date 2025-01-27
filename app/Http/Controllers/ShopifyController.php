@@ -43,13 +43,6 @@ class ShopifyController extends Controller
             $store->client_secret = $request->client_secret;
             $store->save();
 
-            $date = Carbon::now()->subDays(60)->toDateString();
-
-            /*$result = $this->shopifyService->byStore($store)->api()
-                            ->graph(
-                                '{ orders (first: 100, query: "updated_at:>' . $date . '") { edges { node { customer { paymentMethods { nodes { instrument { CustomerCreditCard { brand } } } } } } } } }'
-                            );
-            dd($result);*/
             $result = $this->shopifyService->byStore($store)->payment()->api()
                           ->graph(
                               'mutation paymentsAppConfigure($externalHandle: String, $ready: Boolean!)

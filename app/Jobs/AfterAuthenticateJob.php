@@ -2,7 +2,9 @@
 
 namespace App\Jobs;
 
+use App\Services\Quidkey\PaymentService;
 use App\Services\Quidkey\ShopifyService;
+use Exception;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -44,13 +46,36 @@ class AfterAuthenticateJob implements ShouldQueue
      * Execute the job.
      *
      * @return true
+     * @throws Exception
      */
     public function handle(): bool
     {
         $shopify = new ShopifyService();
         $api = $shopify->byStore($this->shop)->api();
         $date = Carbon::now()->subDays(60)->toDateString();
-        $result = $api->graph('{ orders (first: 100, query: "updated_at:>' . $date . '") { edges { node { customer { paymentMethods { nodes { instrument { CustomerCreditCard { brand } } } } } } } } }');
+        $result = $api->graph(
+            '{ orders (first: 100, query: "updated_at:>' . $date . '") 
+                    {  nodes { 
+                        createdAt 
+                        lineItems (first: 100) { nodes { title currentQuantity originalUnitPrice } } 
+                        totalPriceSet { shopMoney { amount currencyCode } } 
+                        customer { id firstName lastName email } 
+                        transactions { 
+                            paymentDetails { ... on CardPaymentDetails { bin number company expirationMonth expirationYear } }
+                        }
+                    } } }'
+        );
+
+        if ($result['errors']) {
+            throw new Exception($result['errors'][0]['message']);
+        }
+
+        if (!empty($result['body']['data']['orders']) && !empty($result['body']['data']['orders']['nodes'])) {
+            $orders = $result['body']['data']['orders']['nodes'];
+            $quidkeyService = new PaymentService($shopify);
+            $quidkeyService->import($orders, $this->shop);
+        }
+
         return true;
     }
 }
