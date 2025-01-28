@@ -19,7 +19,7 @@ supports_oversell_protection = false
 supported_countries = ["GB"]
 
 
-supported_payment_methods = ["barclays", "santander", "lloyds"]
+supported_payment_methods = ["hsbc", "revolut", "natwest", "monzo", "monzo", "wise", "bnp", "deutschebank", "abn", "n26", "sparkasse", "volksbank", "ing_homepay"]
 supports_3ds = false
 supports_installments = false
 supports_deferred_payments = false
