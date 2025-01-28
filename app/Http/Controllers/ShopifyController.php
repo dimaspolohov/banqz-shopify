@@ -52,19 +52,8 @@ class ShopifyController extends Controller
 
         return view('welcome', [
             'store' => $store,
-            'success' => 'Credentials was saved, activate you app <a target="_blank" href="' . $app_link . '">here</a>'
-        ]);
-    }
-
-    public function methods(): JsonResponse
-    {
-        return response()->json([
-            'name' => 'Quidkey Checkout',
-            'handle' => 'quidkey-checkout',
-            'type' => 'redirect',
-            'supported_currencies' => ["GBP"],
-            'supported_card_brands' => ["visa", "mastercard"],
-            'fields' => [],
+            'app_link' => $app_link,
+            'success' => true,
         ]);
     }
 
