@@ -16,6 +16,5 @@ use App\Http\Controllers\ShopifyController;
 */
 
 Route::post('/payment', [ShopifyController::class, 'payment'])->name('shopify.payment');
-Route::post('/payment/customization', [ShopifyController::class, 'customization'])->name('shopify.customization');
 Route::post('/refund', [ShopifyController::class, 'refund'])->name('shopify.refund');
 Route::post('/payment/complete', [ShopifyController::class, 'complete'])->name('shopify.complete');

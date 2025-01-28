@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Middleware\AuthPaymentsRequest;
 use App\Http\Requests\PaymentCompleteRequest;
 use App\Http\Requests\PaymentCreateRequest;
 use App\Http\Requests\ShopUpdateRequest;
@@ -11,21 +10,19 @@ use App\Services\Quidkey\Dto\BillingAddressDto;
 use App\Services\Quidkey\Dto\CompletePaymentDto;
 use App\Services\Quidkey\Dto\CreatePaymentDto;
 use App\Services\Quidkey\Dto\CustomerDto;
+use App\Services\Quidkey\IntegrationService;
 use App\Services\Quidkey\PaymentService;
-use App\Services\Quidkey\ShopifyService;
 use Exception;
-use Illuminate\Http\Request;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Contracts\Foundation\Application;
-use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Http\JsonResponse;
 
 class ShopifyController extends Controller
 {
-    public function __construct(private ShopifyService $shopifyService, private PaymentService $paymentService)
+    public function __construct(private IntegrationService $shopifyService, private PaymentService $paymentService)
     {
     }
 
@@ -37,15 +34,14 @@ class ShopifyController extends Controller
 
     public function store(ShopUpdateRequest $request): Application|Factory|View
     {
+        $store = Auth::user();
+        $store->client_id = $request->client_id;
+        $store->client_secret = $request->client_secret;
+        $store->save();
+
         try {
-            $store = Auth::user();
-            $store->client_id = $request->client_id;
-            $store->client_secret = $request->client_secret;
-            $store->save();
-
-            $this->paymentService->customization($store);
-            $this->paymentService->activate($store);
-
+            $this->shopifyService->customization($store);
+            $this->shopifyService->activate($store);
         } catch (\Exception $e) {
             return view('welcome', ['store' => $store, 'formErrors' => [['message' => $e->getMessage()]]]);
         }
@@ -70,11 +66,6 @@ class ShopifyController extends Controller
             'supported_card_brands' => ["visa", "mastercard"],
             'fields' => [],
         ]);
-    }
-
-    public function customization(Request $request): void
-    {
-        Log::info('Payment customization received: ' . print_r($request->json(), true));
     }
 
     public function payment(PaymentCreateRequest $request)
@@ -148,7 +139,7 @@ class ShopifyController extends Controller
     public function success(Payment $payment): Factory|View|string
     {
         if ($payment->status != Payment::STATUS_COMPLETED) {
-            $fail_url = $this->paymentService->failed('Payment not completed please try again.', $payment);
+            $fail_url = $this->shopifyService->failed('Payment not completed please try again.', $payment);
             return view(
                 'success',
                 ['fail_url' => $fail_url, 'formErrors' => [['message' => 'Payment not completed please try again.']]]
@@ -156,12 +147,12 @@ class ShopifyController extends Controller
         }
 
         try {
-            $redirectUrl = $this->paymentService->success($payment);
+            $redirectUrl = $this->shopifyService->success($payment);
             if ($redirectUrl) {
                 return redirect($redirectUrl);
             }
 
-            $fail_url = $this->paymentService->failed('Payment processing failed please try again.', $payment);
+            $fail_url = $this->shopifyService->failed('Payment processing failed please try again.', $payment);
             return view(
                 'success',
                 ['fail_url' => $fail_url, 'formErrors' => [['message' => 'Failed to complete payment.']]]
