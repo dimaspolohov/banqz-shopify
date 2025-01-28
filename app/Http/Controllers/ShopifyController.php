@@ -18,14 +18,14 @@ use Illuminate\Http\Request;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Contracts\Foundation\Application;
-use Illuminate\Support\Carbon;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Http\JsonResponse;
 
 class ShopifyController extends Controller
 {
-    public function __construct(private ShopifyService $shopifyService)
+    public function __construct(private ShopifyService $shopifyService, private PaymentService $paymentService)
     {
     }
 
@@ -43,17 +43,9 @@ class ShopifyController extends Controller
             $store->client_secret = $request->client_secret;
             $store->save();
 
-            $result = $this->shopifyService->byStore($store)->payment()->api()
-                          ->graph(
-                              'mutation paymentsAppConfigure($externalHandle: String, $ready: Boolean!)
-                               { paymentsAppConfigure(externalHandle: $externalHandle, ready: $ready) 
-                               { userErrors { field message } paymentsAppConfiguration { ready } } }',
-                              ['externalHandle' => 'quidkey-checkout', 'ready' => true]
-                          );
+            $this->paymentService->customization($store);
+            $this->paymentService->activate($store);
 
-            if ($result['errors']) {
-                return view('welcome', ['store' => $store, 'formErrors' => $result['errors']]);
-            }
         } catch (\Exception $e) {
             return view('welcome', ['store' => $store, 'formErrors' => [['message' => $e->getMessage()]]]);
         }
@@ -85,7 +77,7 @@ class ShopifyController extends Controller
         Log::info('Payment customization received: ' . print_r($request->json(), true));
     }
 
-    public function payment(PaymentCreateRequest $request, PaymentService $paymentService)
+    public function payment(PaymentCreateRequest $request)
     {
         $input = $request->validated();
 
@@ -122,7 +114,7 @@ class ShopifyController extends Controller
         );
 
         try {
-            $paymentUrl = $paymentService
+            $paymentUrl = $this->paymentService
                 ->create($dto, $request->header('Shopify-Shop-Domain'), $input['payment_method']['data']['cancel_url']);
 
             Log::info('Payment successfully created, payment url - ' . $paymentUrl);
@@ -136,11 +128,11 @@ class ShopifyController extends Controller
         }
     }
 
-    public function complete(PaymentCompleteRequest $request, PaymentService $paymentService): JsonResponse
+    public function complete(PaymentCompleteRequest $request): JsonResponse
     {
         Log::info('Payment webhook received: ' . print_r($request->json(), true));
 
-        $paymentService->complete(new CompletePaymentDto(
+        $this->paymentService->complete(new CompletePaymentDto(
             id: $request->gid,
             status: $request->status,
         ));
@@ -153,10 +145,10 @@ class ShopifyController extends Controller
     /**
      * @throws Exception
      */
-    public function success(Payment $payment, PaymentService $paymentService): Factory|View|string
+    public function success(Payment $payment): Factory|View|string
     {
         if ($payment->status != Payment::STATUS_COMPLETED) {
-            $fail_url = $paymentService->failed('Payment not completed please try again.', $payment);
+            $fail_url = $this->paymentService->failed('Payment not completed please try again.', $payment);
             return view(
                 'success',
                 ['fail_url' => $fail_url, 'formErrors' => [['message' => 'Payment not completed please try again.']]]
@@ -164,12 +156,12 @@ class ShopifyController extends Controller
         }
 
         try {
-            $redirectUrl = $paymentService->success($payment);
+            $redirectUrl = $this->paymentService->success($payment);
             if ($redirectUrl) {
                 return redirect($redirectUrl);
             }
 
-            $fail_url = $paymentService->failed('Payment processing failed please try again.', $payment);
+            $fail_url = $this->paymentService->failed('Payment processing failed please try again.', $payment);
             return view(
                 'success',
                 ['fail_url' => $fail_url, 'formErrors' => [['message' => 'Failed to complete payment.']]]

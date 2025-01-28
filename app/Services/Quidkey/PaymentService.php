@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\Quidkey\Dto\CompletePaymentDto;
 use App\Services\Quidkey\Dto\CreatePaymentDto;
 use Exception;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use JetBrains\PhpStorm\NoReturn;
@@ -80,6 +81,50 @@ class PaymentService
             }
 
             $payment->save();
+        }
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[NoReturn]
+    public function activate(Authenticatable $store): void
+    {
+        $result = $this->shopifyService->byStore($store)->payment()->api()
+           ->graph(
+               'mutation paymentsAppConfigure($externalHandle: String, $ready: Boolean!)
+                   { paymentsAppConfigure(externalHandle: $externalHandle, ready: $ready) 
+                   { userErrors { field message } paymentsAppConfiguration { ready } } }',
+               ['externalHandle' => 'quidkey-checkout', 'ready' => true]
+           );
+
+        if ($result['errors']) {
+            throw new Exception($result['errors'][0]['message']);
+        }
+    }
+
+    /**
+     * @throws Exception
+     */
+    #[NoReturn]
+    public function customization(Authenticatable $store): void
+    {
+        $result = $this->shopifyService->byStore($store)->api()
+           ->graph(
+               'mutation paymentCustomizationCreate($paymentCustomization: PaymentCustomizationInput!)
+                   { paymentCustomizationCreate(paymentCustomization: $paymentCustomization) 
+                   { userErrors { field message } paymentCustomization { enabled } } }',
+               ['paymentCustomization' =>
+                    [
+                        'enabled' => true,
+                        'functionId' => '653514db-fe94-45c6-8b72-20c981ddf538',
+                        'title' => "Show payment method only in UK"
+                    ]
+               ]
+           );
+
+        if ($result['errors']) {
+            throw new Exception($result['errors'][0]['message']);
         }
     }
 

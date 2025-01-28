@@ -1,7 +1,11 @@
 query RunInput {
-  paymentCustomization {
-    metafield(namespace: "$app:payment-customization", key: "function-configuration") {
-      value
-    }
+  localization {
+  	country {
+		isoCode
+  	}
+  }
+  paymentMethods {
+    id
+    name
   }
 }
