@@ -100,7 +100,7 @@
                     </div>
                 @endif
                 <form method="POST" action="{{route('shopify.store')}}" class="grid grid-cols-1">
-                    @sessionToken
+                    <input type="hidden" name="token" value="{{$store->getSessionContext()->getSessionToken()->toNative()}}">
                     <div class="p-6" style="    padding-top: 18px;">
                         <div class="flex items-center">
                             <label for="client_id" class="leading-7 font-semibold store-label">Client ID</label>
