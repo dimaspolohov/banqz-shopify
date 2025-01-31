@@ -18,6 +18,7 @@ class IntegrationService extends ShopifyService
 {
     public function __construct()
     {
+        parent::__construct();
     }
 
     /**
