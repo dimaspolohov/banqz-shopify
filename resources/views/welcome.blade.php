@@ -43,6 +43,7 @@
                 background-color: #303030;
                 padding: 10px 20px;
                 border-radius: 4px;
+                cursor: pointer;
             }
 
             .pt-0{

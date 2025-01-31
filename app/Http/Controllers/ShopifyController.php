@@ -16,6 +16,8 @@ use Exception;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Routing\Redirector;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Http\JsonResponse;
@@ -122,35 +124,24 @@ class ShopifyController extends Controller
         ]);
     }
 
-    /**
-     * @throws Exception
-     */
-    public function success(Payment $payment): Factory|View|string
-    {
-        if ($payment->status != Payment::STATUS_COMPLETED) {
-            $fail_url = $this->shopifyService->failed('Payment not completed please try again.', $payment);
-            return view(
-                'success',
-                ['fail_url' => $fail_url, 'formErrors' => [['message' => 'Payment not completed please try again.']]]
-            );
-        }
 
+    public function success(Payment $payment): RedirectResponse|Redirector
+    {
         try {
+            if ($payment->status != Payment::STATUS_COMPLETED) {
+                $fail_url = $this->shopifyService->failed('Payment not completed please try again.', $payment);
+                return redirect($fail_url);
+            }
+
             $redirectUrl = $this->shopifyService->success($payment);
             if ($redirectUrl) {
                 return redirect($redirectUrl);
             }
 
             $fail_url = $this->shopifyService->failed('Payment processing failed please try again.', $payment);
-            return view(
-                'success',
-                ['fail_url' => $fail_url, 'formErrors' => [['message' => 'Failed to complete payment.']]]
-            );
+            return redirect($fail_url);
         } catch (Exception $exception) {
-            return view(
-                'success',
-                ['fail_url' => $payment->cancel_url, 'formErrors' => [['message' => $exception->getMessage()]]]
-            );
+            return redirect($payment->cancel_url);
         }
     }
 }
