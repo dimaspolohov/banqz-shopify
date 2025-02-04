@@ -20,17 +20,21 @@ const NO_CHANGES = {
  */
 export function run(input) {
   const country = input.localization.country.isoCode;
-
+  const myPaymentMethod = input.paymentMethods
+      .find(method => method.name.includes("Pay with your bank"));
   if (country == 'GB') {
-    // You can use STDERR for debug logs in your function
-    return NO_CHANGES;
+    return {
+      operations: [{
+        move: {
+          index: 0,
+          paymentMethodId: myPaymentMethod.id
+        }
+      }]
+    };
   }
 
-  // Find the payment method to hide
-  const hidePaymentMethod = input.paymentMethods
-      .find(method => method.name.includes("Pay with your bank"));
 
-  if (!hidePaymentMethod) {
+  if (!myPaymentMethod) {
     return NO_CHANGES;
   }
 
@@ -39,7 +43,7 @@ export function run(input) {
   return {
     operations: [{
       hide: {
-        paymentMethodId: hidePaymentMethod.id
+        paymentMethodId: myPaymentMethod.id
       }
     }]
   };
