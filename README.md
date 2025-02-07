@@ -9,7 +9,7 @@ There is also a ready-made environment for Laravel-based projects that you can d
 
 ## Laravel Installation
 1. Download the project from git to the folder with your future site on the server
-2. In the folder with the project, run the `composer install` command
+2. In the folder with the project, run the `composer install --no-dev` command
 3. Copy the `.env.example` file to the `.env` file and fill in the application parameters:
     - Url (APP_URL)
     - parameters starting with DB_ (database connection)
