@@ -4,13 +4,9 @@ services:
         image: quidkey-shopify-backend
         container_name: quidkey-shopify-backend
         build:
-            args:
-                user: quidkey
-                uid: 1000
-            context: ./
+            context: .
             dockerfile: docker/Dockerfile
         restart: unless-stopped
-        working_dir: /var/www/
         environment:
             - APP_ENV=${APP_ENV}
             - APP_KEY=${APP_KEY}
@@ -27,7 +23,7 @@ services:
             - QUIDKEY_API_URL=${QUIDKEY_API_URL}
             - QUIDKEY_TEST_MODE=${QUIDKEY_TEST_MODE}
         volumes:
-            - ./:/var/www
+            - ./:/var/www/html
         networks:
             - quidkey-shopify-backend-network
 

@@ -1,78 +1,66 @@
-# FROM 8.1.31-fpm-bookworm
-FROM 8.3.15-fpm-bookworm
+# <https://github.com/laravel/sail/blob/1.x/runtimes/8.4/Dockerfile>
+# <https://github.com/bitnami/containers/blob/main/bitnami/laravel/11/debian-12/rootfs/opt/bitnami/scripts/laravel-env.sh>
+# <https://github.com/Banqzinc/shopify-checkout/tree/docker-container>
+# <https://github.com/harshalone/deploy-laravel-9-on-google-cloud-run/blob/main/Dockerfile>
+# <https://stackoverflow.com/questions/21866477/nginx-use-environment-variables>
+# <https://github.com/ravmesser/schooler/blob/b2f2fb4c43222bc346614787f33319f25181464a/docker/Dockerfile>
 
-# RUN apk add --no-cache nginx wget
+# docker build -t quidkey-shopify-backend -f ./docker/Dockerfile . --no-cache
+# docker run --name quidkey-shopify-backend quidkey-shopify-backend --detach
+# docker exec -it quidkey-shopify-backend sh
 
-# RUN mkdir -p /run/nginx
+# FROM php:8.0.2-fpm-bookworm
+# FROM php:8.1.31-fpm-bookworm
+FROM php:8.3.15-fpm-bookworm
 
-# COPY docker/nginx.conf /etc/nginx/nginx.conf
+# Install dependencies
+RUN apt-get update && apt-get install -y \
+    curl \
+    git \
+    libonig-dev \
+    libpng-dev \
+    libssl-dev \
+    libxml2-dev \
+    libzip-dev \
+    nginx \
+    unzip \
+    zip
 
-# RUN mkdir -p /app
-# COPY . /app
-# COPY ./src /app
+# Install Node.js 18.x and npm for Laravel Mix
+RUN curl -fsSL https://deb.nodesource.com/setup_18.x | bash - \
+    && apt-get install -y nodejs \
+    && npm install -g npm@10.8.2
 
-# RUN sh -c "wget http://getcomposer.org/composer.phar && chmod a+x composer.phar && mv composer.phar /usr/local/bin/composer"
-# RUN cd /app &&
-#     /usr/local/bin/composer install --no-dev
-
-# RUN chown -R www-data: /app
-
-# CMD sh /app/docker/startup.sh
-
-# # Dockerfile
-# FROM php:8.0.2-fpm
-
-# # Arguments defined in docker-compose.yml
-# ARG user
-# ARG uid
-
-# # Install system dependencies
-# RUN apt-get update && apt-get install -y \
-#     git \
-#     curl \
-#     libpng-dev \
-#     libonig-dev \
-#     libxml2-dev \
-#     zip \
-#     unzip \
-#     nodejs \
-#     npm
-
-# # Install additional dependencies for Shopify integration
-# RUN apt-get install -y \
-#     libssl-dev \
-#     libzip-dev
-
-# # Clear cache
-# RUN apt-get clean && rm -rf /var/lib/apt/lists/*
+RUN apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # # Install PHP extensions
 # RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip opcache
 
-# # Configure PHP
-# COPY docker-compose/php/custom.ini /usr/local/etc/php/conf.d/custom.ini
+# Get latest Composer
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+RUN git config --global --add safe.directory /var/www/html
 
-# # Install Node.js 16 for Vite compatibility
-# RUN curl -fsSL https://deb.nodesource.com/setup_16.x | bash - &&
-#     apt-get install -y nodejs
+# Copy configuration
+# COPY docker/nginx.conf /etc/nginx/nginx.conf
+# COPY docker/php.ini /usr/local/etc/php/php.ini
 
-# # Get latest Composer
-# COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+# Set working directory
+WORKDIR /var/www/html
 
-# # Create system user to run Composer and Artisan Commands
-# RUN useradd -G www-data,root -u $uid -d /home/$user $user
-# RUN mkdir -p /home/$user/.composer &&
-#     chown -R $user:$user /home/$user
+# Copy project files
+COPY . .
 
-# # Set working directory
-# WORKDIR /var/www
+# Install Composer dependencies
+RUN composer install --no-dev --no-interaction --no-progress && \
+    composer dump-autoload --optimize --classmap-authoritative && \
+    composer clear-cache
 
-# # Copy project files
-# COPY . .
+# Install NPM dependencies
+RUN npm install && \
+    npm run build
 
-# # Install dependencies
-# RUN composer install --no-interaction --no-scripts
-# RUN npm install
-# RUN npm run build
+# Set permissions
+RUN chown -R www-data:www-data /var/www/html
+USER www-data
 
-# USER $user
+# CMD sh docker/startup.sh
