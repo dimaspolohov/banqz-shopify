@@ -25,9 +25,7 @@ FROM php:8.3.15-fpm-bookworm
 # Install dependencies
 RUN apt-get update && apt-get install -y \
     curl \
-    default-mysql-client \
     git \
-    libfreetype6-dev \
     libjpeg-dev \
     libonig-dev \
     libpng-dev \
@@ -41,7 +39,7 @@ RUN apt-get update && apt-get install -y \
 RUN apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Install PHP extensions
-RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip opcache
+RUN docker-php-ext-install pdo_mysql mbstring pcntl bcmath opcache
 
 # Get latest Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
@@ -69,7 +67,7 @@ RUN chown -R www-data:www-data .
 RUN rm -frv index.nginx-debian.html
 
 # Laravel configuration
-RUN php artisan key:generate
+RUN php artisan key:generate --ansi
 # RUN php artisan key:generate && \
 # php artisan storage:link && \
 # php artisan cache:clear && \
