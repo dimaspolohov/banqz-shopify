@@ -9,6 +9,15 @@
 # docker run --name quidkey-shopify-backend quidkey-shopify-backend --detach
 # docker exec -it quidkey-shopify-backend sh
 
+# Build stage for Node.js
+FROM node:18 AS node-builder
+WORKDIR /vite
+COPY package*.json .
+COPY vite.config.js .
+COPY resources resources
+RUN npm install
+RUN npm run build
+
 # FROM php:8.0.2-fpm-bookworm
 # FROM php:8.1.31-fpm-bookworm
 FROM php:8.3.15-fpm-bookworm
@@ -16,7 +25,10 @@ FROM php:8.3.15-fpm-bookworm
 # Install dependencies
 RUN apt-get update && apt-get install -y \
     curl \
+    default-mysql-client \
     git \
+    libfreetype6-dev \
+    libjpeg-dev \
     libonig-dev \
     libpng-dev \
     libssl-dev \
@@ -26,41 +38,46 @@ RUN apt-get update && apt-get install -y \
     unzip \
     zip
 
-# Install Node.js 18.x and npm for Laravel Mix
-RUN curl -fsSL https://deb.nodesource.com/setup_18.x | bash - \
-    && apt-get install -y nodejs \
-    && npm install -g npm@10.8.2
-
 RUN apt-get clean && rm -rf /var/lib/apt/lists/*
 
-# # Install PHP extensions
-# RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip opcache
+# Install PHP extensions
+RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip opcache
 
 # Get latest Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
-RUN git config --global --add safe.directory /var/www/html
-
-# Copy configuration
-# COPY docker/nginx.conf /etc/nginx/nginx.conf
-# COPY docker/php.ini /usr/local/etc/php/php.ini
 
 # Set working directory
 WORKDIR /var/www/html
 
 # Copy project files
 COPY . .
+COPY .env.example .env
+COPY docker/nginx.conf /etc/nginx/nginx.conf
 
 # Install Composer dependencies
 RUN composer install --no-dev --no-interaction --no-progress && \
     composer dump-autoload --optimize --classmap-authoritative && \
     composer clear-cache
 
-# Install NPM dependencies
-RUN npm install && \
-    npm run build
+# Copy Node.js build
+COPY --from=node-builder /vite/public/build ./public/build
 
 # Set permissions
-RUN chown -R www-data:www-data /var/www/html
-USER www-data
+RUN chown -R www-data:www-data .
 
-# CMD sh docker/startup.sh
+# Nginx configuration
+RUN rm -frv index.nginx-debian.html
+
+# Laravel configuration
+RUN php artisan key:generate
+# RUN php artisan key:generate && \
+# php artisan storage:link && \
+# php artisan cache:clear && \
+# php artisan view:clear && \
+# php artisan route:clear && \
+# php artisan config:clear && \
+# php artisan optimize:clear
+
+RUN chmod +x docker/start.sh
+
+CMD ["docker/start.sh"]
