@@ -43,17 +43,8 @@ class AfterAuthenticateJob implements ShouldQueue
      *
      * @throws Exception
      */
-    public function handle(IntegrationService $shopifyService, PaymentService $quidkeyService): bool
+    public function handle(): bool
     {
-        $date = Carbon::now()->subDays(60)->toDateString();
-        try {
-            $orders = $shopifyService->orders($this->shop, $date);
-
-            $quidkeyService->import($orders, $this->shop);
-        } catch (Exception $exception) {
-            Log::error('Orders import error - ' . $exception->getMessage());
-        }
-
         return true;
     }
 }

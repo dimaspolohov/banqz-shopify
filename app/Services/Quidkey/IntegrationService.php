@@ -128,7 +128,7 @@ class IntegrationService extends ShopifyService
     /**
      * @throws Exception
      */
-    public function orders(IShopModel $shop, string $date): ResponseAccess
+    public function orders(Authenticatable $shop, string $date): ResponseAccess
     {
         $result = $this->byStore($shop)->api()->graph(
             '{ orders (first: 100, query: "updated_at:>' . $date . '") 

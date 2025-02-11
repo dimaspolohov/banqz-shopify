@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\Quidkey\Dto\CompletePaymentDto;
 use App\Services\Quidkey\Dto\CreatePaymentDto;
 use Exception;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use JetBrains\PhpStorm\NoReturn;
@@ -87,7 +88,7 @@ class PaymentService
      * @throws Exception
      */
     #[NoReturn]
-    public function import(ResponseAccess $orders, IShopModel $shop): void
+    public function import(ResponseAccess $orders, Authenticatable $shop): void
     {
         $apiService = new ApiService($shop);
         $response = Http::asJson()->withHeaders($apiService->getHeaders())

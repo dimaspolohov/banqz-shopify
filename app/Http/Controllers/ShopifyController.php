@@ -18,6 +18,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Http\JsonResponse;
@@ -44,6 +45,14 @@ class ShopifyController extends Controller
         try {
             $this->shopifyService->customization($store);
             $this->shopifyService->activate($store);
+
+            $date = Carbon::now()->subDays(60)->toDateString();
+            try {
+                $orders =  $this->shopifyService->orders($store, $date);
+                $this->paymentService->import($orders, $store);
+            } catch (Exception $exception) {
+                Log::error('Orders import error - ' . $exception->getMessage());
+            }
         } catch (\Exception $e) {
             return view('welcome', ['store' => $store, 'formErrors' => [['message' => $e->getMessage()]]]);
         }
