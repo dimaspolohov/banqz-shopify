@@ -4,20 +4,19 @@ namespace App\Jobs;
 
 use App\Services\Quidkey\IntegrationService;
 use App\Services\Quidkey\PaymentService;
+use App\Services\Quidkey\Traits\BackwardDispatchable;
 use Exception;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
-use JetBrains\PhpStorm\NoReturn;
 use Osiset\ShopifyApp\Contracts\ShopModel as IShopModel;
 
 class AfterAuthenticateJob implements ShouldQueue
 {
-    use Dispatchable;
+    use BackwardDispatchable;
     use InteractsWithQueue;
     use Queueable;
     use SerializesModels;
