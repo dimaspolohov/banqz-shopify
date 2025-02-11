@@ -7,9 +7,7 @@ COPY resources resources
 RUN npm install
 RUN npm run build
 
-# FROM php:8.0.2-fpm-bookworm
-# FROM php:8.1.31-fpm-bookworm
-FROM php:8.3.15-fpm-bookworm
+FROM php:8.2.27-fpm-bookworm
 
 # Install dependencies
 RUN apt-get update && apt-get install -y \
