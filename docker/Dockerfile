@@ -1,14 +1,3 @@
-# <https://github.com/laravel/sail/blob/1.x/runtimes/8.4/Dockerfile>
-# <https://github.com/bitnami/containers/blob/main/bitnami/laravel/11/debian-12/rootfs/opt/bitnami/scripts/laravel-env.sh>
-# <https://github.com/Banqzinc/shopify-checkout/tree/docker-container>
-# <https://github.com/harshalone/deploy-laravel-9-on-google-cloud-run/blob/main/Dockerfile>
-# <https://stackoverflow.com/questions/21866477/nginx-use-environment-variables>
-# <https://github.com/ravmesser/schooler/blob/b2f2fb4c43222bc346614787f33319f25181464a/docker/Dockerfile>
-
-# docker build -t quidkey-shopify-backend -f ./docker/Dockerfile . --no-cache
-# docker run --name quidkey-shopify-backend quidkey-shopify-backend --detach
-# docker exec -it quidkey-shopify-backend sh
-
 # Build stage for Node.js
 FROM node:18 AS node-builder
 WORKDIR /vite
