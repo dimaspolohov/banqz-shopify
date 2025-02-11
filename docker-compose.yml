@@ -36,7 +36,6 @@ services:
             MYSQL_PASSWORD: ${DB_PASSWORD}
             MYSQL_USER: ${DB_USERNAME}
         volumes:
-            - ./docker/mysql.cnf:/etc/mysql/conf.d/custom.cnf
             - ./tmp/mysql:/docker-entrypoint-initdb.d
             - ./tmp/mysql/data:/var/lib/mysql
         ports:
