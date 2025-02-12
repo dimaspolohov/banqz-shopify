@@ -1,23 +1,20 @@
 # Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
 
 client_id = "c5894395c6c6a24dc19623e9cfe4d8d4"
-application_url = "https://quidkey-shopify-backend.goldman.id"
+application_url = "https://quidkey-shopify-backend.goldman.id/"
 embedded = true
 name = "TEST Quidkey Checkout"
 handle = "test-quidkey-checkout"
 
-[build]
-include_config_on_deploy = true
-
 [webhooks]
-api_version = "2025-01"
-
-[access_scopes]
-# Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
-scopes = "read_orders,read_customers,read_payment_customizations,write_payment_customizations,read_payment_gateways,write_payment_sessions,write_payment_gateways,read_payment_sessions"
+api_version = "2024-10"
 
 [auth]
 redirect_urls = [ "https://quidkey-shopify-backend.goldman.id/authenticate" ]
 
 [pos]
 embedded = false
+
+[build]
+dev_store_url = "ipad-mini-test.myshopify.com"
+include_config_on_deploy = true
