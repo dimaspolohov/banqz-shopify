@@ -52,7 +52,7 @@ class IntegrationService extends ShopifyService
                ['paymentCustomization' =>
                     [
                         'enabled' => true,
-                        'functionId' => '653514db-fe94-45c6-8b72-20c981ddf538',
+                        'functionId' => $this->functions($store),
                         'title' => "Show payment method only in UK"
                     ]
                ]
@@ -61,6 +61,30 @@ class IntegrationService extends ShopifyService
         if ($result['errors']) {
             throw new Exception($result['errors'][0]['message']);
         }
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function functions(Authenticatable $store): string
+    {
+        $result = $this->byStore($store)->api()
+                       ->graph('{ shopifyFunctions (first: 100) 
+                    {  nodes { app { title } apiType title id
+                    } } }');
+
+        if ($result['errors']) {
+            throw new Exception($result['errors'][0]['message']);
+        }
+
+        $functions = $result['body']->container['data']['shopifyFunctions']['nodes'];
+        foreach ($functions as $function) {
+            if ($function['title'] == 'Quidkey payment customisation') {
+                return $function['id'];
+            }
+        }
+
+        return '';
     }
 
     /**
