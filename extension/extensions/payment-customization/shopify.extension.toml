@@ -1,8 +1,8 @@
 api_version = "2025-01"
 
 [[extensions]]
-name = "TEST Quidkey payment customisation"
-handle = "test-quidkey-payment-customization"
+name = "Quidkey payment customisation"
+handle = "quidkey-payment-customization"
 type = "function"
 
 description = "Hide Quidkey payment method for non UK customers"
