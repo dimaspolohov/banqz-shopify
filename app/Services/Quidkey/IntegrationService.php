@@ -52,7 +52,7 @@ class IntegrationService extends ShopifyService
                ['paymentCustomization' =>
                     [
                         'enabled' => true,
-                        'functionId' => $this->functions($store),
+                        'functionId' => $this->findFunction($store),
                         'title' => "Show payment method only in UK"
                     ]
                ]
@@ -66,7 +66,7 @@ class IntegrationService extends ShopifyService
     /**
      * @throws Exception
      */
-    public function functions(Authenticatable $store): string
+    public function findFunction(Authenticatable $store): string
     {
         $result = $this->byStore($store)->api()
                        ->graph('{ shopifyFunctions (first: 100) 
