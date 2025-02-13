@@ -1,7 +1,7 @@
 # Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
 
 client_id = "c5894395c6c6a24dc19623e9cfe4d8d4"
-application_url = "https://quidkey-shopify-backend.goldman.id/"
+application_url = "https://shopify.quidkey.com/"
 embedded = true
 name = "Quidkey Checkout"
 handle = "quidkey-checkout"
@@ -10,7 +10,7 @@ handle = "quidkey-checkout"
 api_version = "2024-10"
 
 [auth]
-redirect_urls = [ "https://quidkey-shopify-backend.goldman.id/authenticate" ]
+redirect_urls = [ "https://shopify.quidkey.com/authenticate" ]
 
 [pos]
 embedded = false
