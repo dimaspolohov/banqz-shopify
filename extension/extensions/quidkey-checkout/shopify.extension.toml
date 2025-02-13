@@ -3,12 +3,12 @@
 api_version = "2024-04"
 
 [[extensions]]
-name = "TEST Quidkey Checkout"
-handle = "test-quidkey-checkout"
+name = "Quidkey Checkout"
+handle = "quidkey-checkout"
 type = "payments_extension"
 
 
-merchant_label = "TEST Quidkey Checkout"
+merchant_label = "Quidkey Checkout"
 payment_session_url = "https://quidkey-shopify-backend.goldman.id/api/payment"
 capture_session_url = "https://quidkey-shopify-backend.goldman.id/api/payment"
 void_session_url = "https://quidkey-shopify-backend.goldman.id/api/payment"
