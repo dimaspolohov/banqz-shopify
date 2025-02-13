@@ -20,8 +20,9 @@ const NO_CHANGES = {
  */
 export function run(input) {
   const country = input.localization.country.isoCode;
+  const methodName = "Pay with your bank"; // Change it for new method name
   const myPaymentMethod = input.paymentMethods
-      .find(method => method.name.includes("Pay with your bank"));
+      .find(method => method.name.includes(methodName));
   if (country == 'GB') {
     return {
       operations: [{
