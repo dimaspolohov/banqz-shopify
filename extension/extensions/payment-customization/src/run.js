@@ -10,7 +10,7 @@
  * @type {FunctionRunResult}
  */
 const NO_CHANGES = {
-  operations: [],
+  operations: []
 };
 
 // The configured entrypoint for the 'purchase.payment-customization.run' extension target
@@ -20,32 +20,32 @@ const NO_CHANGES = {
  */
 export function run(input) {
   const country = input.localization.country.isoCode;
-  const methodName = "Pay with your bank"; // Change it for new method name
-  const myPaymentMethod = input.paymentMethods
-      .find(method => method.name.includes(methodName));
-  if (country == 'GB') {
-    return {
-      operations: [{
-        move: {
-          index: 0,
-          paymentMethodId: myPaymentMethod.id
-        }
-      }]
-    };
-  }
-
+  const myPaymentMethod = input.paymentMethods.find((method) => method.name.includes("Pay with your bank"));
 
   if (!myPaymentMethod) {
     return NO_CHANGES;
   }
 
-  // The @shopify/shopify_function package applies JSON.stringify() to your function result
-  // and writes it to STDOUT
+  if (country === "GB") {
+    return {
+      operations: [
+        {
+          move: {
+            index: 0,
+            paymentMethodId: myPaymentMethod.id
+          }
+        }
+      ]
+    };
+  }
+
   return {
-    operations: [{
-      hide: {
-        paymentMethodId: myPaymentMethod.id
+    operations: [
+      {
+        hide: {
+          paymentMethodId: myPaymentMethod.id
+        }
       }
-    }]
+    ]
   };
-};
+}
