@@ -1,6 +1,6 @@
 <?php
 
-use Illuminate\Http\Request;
+use App\Http\Controllers\WebhooksController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ShopifyController;
 
@@ -17,3 +17,12 @@ use App\Http\Controllers\ShopifyController;
 
 Route::post('/payment', [ShopifyController::class, 'payment'])->name('shopify.payment');
 Route::post('/payment/complete', [ShopifyController::class, 'complete'])->name('shopify.complete');
+
+Route::prefix('/webhooks')
+     ->middleware(['auth.webhook'])
+     ->controller(WebhooksController::class)
+     ->group(function () {
+         Route::post('/customers/data_request', 'index')->name('shopify.webhooks.c.data');
+         Route::post('/customers/redact', 'index')->name('shopify.webhooks.c.redact');
+         Route::post('/shop/redact', 'index')->name('shopify.webhooks.s.redact');
+     });

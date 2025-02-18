@@ -9,6 +9,8 @@ handle = "quidkey-checkout"
 [webhooks]
 api_version = "2024-10"
 
+uri = "https://shopify-vm6.one-pix.dev/api/webhooks/customers/data_request"
+
 [auth]
 redirect_urls = [ "https://shopify-vm6.one-pix.dev/authenticate" ]
 
