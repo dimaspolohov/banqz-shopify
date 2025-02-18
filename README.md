@@ -16,7 +16,7 @@ There is also a ready-made environment for Laravel-based projects that you can d
     - Url (APP_URL)
     - parameters starting with DB_ (database connection)
     - at the very bottom are the SHOPIFY_API_KEY and SHOPIFY_API_SECRET parameters obtained from the dashboard of your Shopify application.
-    - After them are the POSTMARK_TOKEN and POSTMARK_SIGNATURE parameters.
+    - After them are the POSTMARK_SERVER_API_TOKEN and POSTMARK_SENDER_SIGNATURE parameters.
     - After them are the QUIDKEY_API_URL and QUIDKEY_TEST_MODE parameters (true/false).
 4. Run the `php artisan migrate` command to generate the database structure
 5. Execute the `php artisan key:generate` command.

@@ -1,6 +1,6 @@
 <?php
 
 return [
-    'token' => env('POSTMARK_TOKEN', ''),
-    'signature' => env('POSTMARK_SIGNATURE', 'noreply@quidley.com'),
+    'token' => env('POSTMARK_SERVER_API_TOKEN', ''),
+    'signature' => env('POSTMARK_SENDER_SIGNATURE', ''),
 ];

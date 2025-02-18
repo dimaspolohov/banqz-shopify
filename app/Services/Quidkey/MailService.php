@@ -24,9 +24,9 @@ class MailService
             $datetime = Carbon::now()->toDateTimeString();
             $client = new PostmarkClient($this->token);
             $sendResult = $client->sendEmail(
-                $this->signature,
-                "dimaspolohov@yandex.ru", //support@quidkey.com
-                "New Compliance Request from Shopify – $topic ",
+                $this->signature, // from
+                $this->signature, // to
+                "New Compliance Request from Shopify – $topic",
                 view('mail.compliance', compact('datetime', 'data', 'topic'))->render()
             );
 
