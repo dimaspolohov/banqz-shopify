@@ -11,16 +11,16 @@
     ],
     "require": {
         "php": "^8.2",
-        "guzzlehttp/guzzle": "^7.8.2",
+        "guzzlehttp/guzzle": "7.9.2",
         "laravel/framework": "11.41.3 as 9.19",
-        "laravel/sanctum": "^4.0.8",
-        "laravel/tinker": "^2.7",
-        "osiset/laravel-shopify": "^17.3",
-        "wildbit/postmark-php": "^6.0"
+        "laravel/sanctum": "4.0.8",
+        "laravel/tinker": "2.10.1",
+        "osiset/laravel-shopify": "17.3.2",
+        "wildbit/postmark-php": "6.0.9"
     },
     "require-dev": {
-        "fakerphp/faker": "^1.9.1",
-        "laravel/sail": "^1.32.0"
+        "fakerphp/faker": "1.24.1",
+        "laravel/sail": "1.41.0"
     },
     "autoload": {
         "psr-4": {
