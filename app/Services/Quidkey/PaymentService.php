@@ -5,7 +5,9 @@ namespace App\Services\Quidkey;
 use App\Models\Payment;
 use App\Models\User;
 use App\Services\Quidkey\Dto\CompletePaymentDto;
+use App\Services\Quidkey\Dto\CompleteRefundDto;
 use App\Services\Quidkey\Dto\CreatePaymentDto;
+use App\Services\Quidkey\Dto\CreateRefundDto;
 use Exception;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Facades\Http;
@@ -18,6 +20,41 @@ class PaymentService
 {
     public function __construct()
     {
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function refund(CreateRefundDto $dto, string $domain): void
+    {
+        $shop = User::where('name', $domain)->first();
+
+        if (!$shop) {
+            throw new Exception("Shop not found");
+        }
+
+        $apiService = new ApiService($shop);
+        $response = Http::withHeaders($apiService->getHeaders())
+                        ->post($apiService->getApiUrl() . '/refund-session', $dto->toArray());
+
+        Log::info('Refund Quidkey response - ' . print_r($response->json(), true));
+
+        if (!$response['success']) {
+            Log::error(print_r($dto->toArray(), true));
+            Log::error(print_r($response->json(), true));
+            throw new Exception("Failed to create refund.");
+        }
+
+        Payment::updateOrCreate(
+            [
+                'payment_id' => $dto->gid
+            ],
+            [
+                'user_id' => $shop->id,
+                'status' => Payment::STATUS_REFUND_CRATED,
+                'cancel_url' => '',
+            ]
+        );
     }
 
     /**

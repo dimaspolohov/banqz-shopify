@@ -16,6 +16,8 @@ use App\Http\Controllers\ShopifyController;
 */
 
 Route::post('/payment', [ShopifyController::class, 'payment'])->name('shopify.payment');
+Route::post('/refund', [ShopifyController::class, 'refund'])->name('shopify.refund');
+Route::post('/refund/status', [ShopifyController::class, 'refundComplete'])->name('shopify.refund.complete');
 Route::post('/payment/complete', [ShopifyController::class, 'complete'])->name('shopify.complete');
 
 Route::prefix('/webhooks')

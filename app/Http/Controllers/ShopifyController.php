@@ -4,11 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\PaymentCompleteRequest;
 use App\Http\Requests\PaymentCreateRequest;
+use App\Http\Requests\RefundCompleteRequest;
+use App\Http\Requests\RefundCreateRequest;
 use App\Http\Requests\ShopUpdateRequest;
 use App\Models\Payment;
 use App\Services\Quidkey\Dto\BillingAddressDto;
 use App\Services\Quidkey\Dto\CompletePaymentDto;
 use App\Services\Quidkey\Dto\CreatePaymentDto;
+use App\Services\Quidkey\Dto\CreateRefundDto;
 use App\Services\Quidkey\Dto\CustomerDto;
 use App\Services\Quidkey\IntegrationService;
 use App\Services\Quidkey\PaymentService;
@@ -33,6 +36,64 @@ class ShopifyController extends Controller
     {
         $store = Auth::user();
         return view('welcome', compact('store'));
+    }
+
+    public function refundComplete(RefundCompleteRequest $request): JsonResponse
+    {
+        $input = $request->validated();
+
+        Log::info('Refund complete request received: ' . print_r($input, true));
+
+        $payment = Payment::where('payment_id', '=', $input['id'])->firstOrFail();
+
+        try {
+            if ($input['status'] == 'approved') {
+                $this->shopifyService->refundApprove($payment);
+                $payment->status = Payment::STATUS_REFUND_REFUNDED;
+            } else {
+                $this->shopifyService->refundReject($payment, $input['reason']);
+                $payment->status = Payment::STATUS_REFUND_REJECTED;
+            }
+
+            $payment->save();
+
+            Log::info('Refund successfully completed');
+
+            return response()->json();
+        } catch (Exception $exception) {
+            Log::error('Unable to refund payment, error received - ' . $exception->getMessage());
+            abort(400, $exception->getMessage());
+        }
+    }
+
+    public function refund(RefundCreateRequest $request): JsonResponse
+    {
+        $input = $request->validated();
+
+        Log::info('Refund request received: ' . print_r($input, true));
+
+        $dto = new CreateRefundDto(
+            id: $input['id'],
+            gid: $input['gid'],
+            payment_id: $input['payment_id'],
+            amount: $input['amount'],
+            test: $input['test'],
+            currency: $input['currency'],
+            merchant_locale: $input['merchant_locale'],
+            proposed_at: $input['proposed_at'],
+            platform: 'shopify'
+        );
+
+        try {
+            $this->paymentService->refund($dto, $request->header('Shopify-Shop-Domain'));
+
+            Log::info('Refund successfully created');
+
+            return response()->json([], 201);
+        } catch (Exception $exception) {
+            Log::error('Unable to refund payment, error received - ' . $exception->getMessage());
+            abort(400, $exception->getMessage());
+        }
     }
 
     public function store(ShopUpdateRequest $request): Application|Factory|View
@@ -68,7 +129,7 @@ class ShopifyController extends Controller
         ]);
     }
 
-    public function payment(PaymentCreateRequest $request)
+    public function payment(PaymentCreateRequest $request): JsonResponse
     {
         $input = $request->validated();
 

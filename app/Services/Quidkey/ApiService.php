@@ -9,7 +9,6 @@ use Illuminate\Support\Facades\Log;
 
 class ApiService
 {
-    protected string $apiUrl;
     protected string $clientId;
     protected string $clientSecret;
     protected static string $token = '';
@@ -31,14 +30,13 @@ class ApiService
             throw new Exception('Quidkey payment secret is not configured.');
         }
 
-        $this->apiUrl = config('quidkey.api.url');
         $this->clientId = $store->client_id;
         $this->clientSecret = $store->client_secret;
     }
 
-    public function getApiUrl(): string
+    public static function getApiUrl(): string
     {
-        return $this->apiUrl . '/api/v1';
+        return config('quidkey.api.url') . '/api/v1';
     }
 
     /**
@@ -83,5 +81,22 @@ class ApiService
         }
 
         return self::$token;
+    }
+
+    public static function validateToken(string $token): bool
+    {
+        $response = Http::post(self::getApiUrl() . '/oauth2/token', ['token' => $token]);
+
+        if (!$response['success']) {
+            Log::error('Token is invalid - ' . print_r($response->json(), true));
+            return false;
+        }
+
+        if (!empty($response['data']['isExpired']) && $response['data']['isExpired']) {
+            Log::error('Token is expired - ' . print_r($response->json(), true));
+            return false;
+        }
+
+        return true;
     }
 }

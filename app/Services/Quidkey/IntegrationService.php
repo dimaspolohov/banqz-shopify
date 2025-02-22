@@ -5,6 +5,7 @@ namespace App\Services\Quidkey;
 use App\Models\Payment;
 use App\Models\User;
 use App\Services\Quidkey\Dto\CompletePaymentDto;
+use App\Services\Quidkey\Dto\CompleteRefundDto;
 use App\Services\Quidkey\Dto\CreatePaymentDto;
 use Exception;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -20,6 +21,41 @@ class IntegrationService extends ShopifyService
     {
         parent::__construct();
     }
+
+    /**
+     * @throws Exception
+     */
+    public function refundApprove(Payment $payment): void
+    {
+        $result = $this->byPayment($payment)->payment()->api()->graph(
+            'mutation refundSessionResolve( $id: ID! )
+                       { refundSessionResolve(id: $id) 
+                       { userErrors { field message } } }',
+            ['id' => $payment->payment_id]
+        );
+
+        if ($result['errors']) {
+            throw new Exception($result['errors'][0]['message']);
+        }
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function refundReject(Payment $payment, string $reason): void
+    {
+        $result = $this->byPayment($payment)->payment()->api()->graph(
+            'mutation refundSessionReject( $id: ID!, $reason: RefundSessionRejectionReasonInput! )
+                       { refundSessionReject(id: $id, RefundSessionRejectionReasonInput: $reason) 
+                       { userErrors { field message } } }',
+            ['id' => $payment->payment_id, 'reason' => ['code' => 'PROCESSING_ERROR', 'merchantMessage' => $reason]]
+        );
+
+        if ($result['errors']) {
+            throw new Exception($result['errors'][0]['message']);
+        }
+    }
+
 
     /**
      * @throws Exception
