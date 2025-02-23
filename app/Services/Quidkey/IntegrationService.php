@@ -46,7 +46,7 @@ class IntegrationService extends ShopifyService
     {
         $result = $this->byPayment($payment)->payment()->api()->graph(
             'mutation refundSessionReject( $id: ID!, $reason: RefundSessionRejectionReasonInput! )
-                       { refundSessionReject(id: $id, RefundSessionRejectionReasonInput: $reason) 
+                       { refundSessionReject(id: $id, reason: $reason) 
                        { userErrors { field message } } }',
             ['id' => $payment->payment_id, 'reason' => ['code' => 'PROCESSING_ERROR', 'merchantMessage' => $reason]]
         );

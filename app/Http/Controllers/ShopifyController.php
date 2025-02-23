@@ -211,6 +211,7 @@ class ShopifyController extends Controller
             $fail_url = $this->shopifyService->failed('Payment processing failed please try again.', $payment);
             return redirect($fail_url);
         } catch (Exception $exception) {
+            Log::error('Success payment error - ' . $exception->getMessage());
             return redirect($payment->cancel_url);
         }
     }

@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Log;
 
 class WebhooksController extends Controller
 {
-    public function __construct(private MailService $mailService)
+    public function __construct(private readonly MailService $mailService)
     {
     }
 
