@@ -1,9 +1,7 @@
-!database/schema.sql
 .env
 .env.backup
 .phpunit.result.cache
 /.idea
-/.vscode
 /node_modules
 /public/build
 /public/hot
@@ -17,3 +15,8 @@ Homestead.json
 Homestead.yaml
 npm-debug.log
 yarn-error.log
+
+# Unignore these files
+!.github
+!.vscode
+!database/schema.sql

@@ -7,6 +7,7 @@
 .styleci.yml
 *.log
 /.git
+/.github
 /.vscode
 /extension
 /node_modules
