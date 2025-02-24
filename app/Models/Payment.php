@@ -13,7 +13,7 @@ class Payment extends Model
     public const STATUS_PENDING = 0;
     public const STATUS_COMPLETED = 1;
     public const STATUS_FAILED = 2;
-    public const STATUS_REFUND_CRATED = 3;
+    public const STATUS_REFUND_CREATED = 3;
     public const STATUS_REFUND_REFUNDED = 4;
     public const STATUS_REFUND_REJECTED = 5;
 
