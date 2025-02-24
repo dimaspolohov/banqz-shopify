@@ -7,7 +7,7 @@ on:
         type: choice
         options:
           - "checkout-use1-dev"
-          - "checkout-use1-dev"
+          - "checkout-use1-prd"
       region:
         type: choice
         options:
