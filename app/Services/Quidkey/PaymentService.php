@@ -51,7 +51,7 @@ class PaymentService
             ],
             [
                 'user_id' => $shop->id,
-                'status' => Payment::STATUS_REFUND_CRATED,
+                'status' => Payment::STATUS_REFUND_CREATED,
                 'cancel_url' => '',
             ]
         );

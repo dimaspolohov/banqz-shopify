@@ -10,10 +10,10 @@ class CreateRefundDto
         public string $payment_id,
         public string $amount,
         public bool $test,
-        public string $currency,
-        public string $merchant_locale,
+        public string $currency = 'GBP',
+        public ?string $merchant_locale = 'en',
         public string $proposed_at,
-        public string $platform,
+        public ?string $platform = 'Shopify',
     ) {
     }
 

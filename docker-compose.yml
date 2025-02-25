@@ -1,0 +1,50 @@
+services:
+    laravel:
+        image: quidkey-shopify-backend
+        container_name: quidkey-shopify-backend
+        build:
+            context: .
+            dockerfile: docker/Dockerfile
+        restart: unless-stopped
+        environment:
+            - APP_DEBUG=${APP_DEBUG}
+            - APP_ENV=${APP_ENV}
+            - APP_URL=${APP_URL}
+            - DB_CONNECTION=${DB_CONNECTION}
+            - DB_DATABASE=${DB_DATABASE}
+            - DB_HOST=${DB_HOST}
+            - DB_PASSWORD=${DB_PASSWORD}
+            - DB_PORT=${DB_PORT}
+            - DB_USERNAME=${DB_USERNAME}
+            - QUIDKEY_API_URL=${QUIDKEY_API_URL}
+            - QUIDKEY_TEST_MODE=${QUIDKEY_TEST_MODE}
+            - SHOPIFY_API_KEY=${SHOPIFY_API_KEY}
+            - SHOPIFY_API_SECRET=${SHOPIFY_API_SECRET}
+            - SHOPIFY_PAYMENT_PROVIDER_ID=${SHOPIFY_PAYMENT_PROVIDER_ID}
+        depends_on:
+            - database
+        ports:
+            - "8080:80"
+        networks:
+            - quidkey-shopify-backend-network
+
+    database:
+        image: mysql:8.4.4
+        container_name: quidkey-shopify-backend-db
+        restart: unless-stopped
+        environment:
+            MYSQL_DATABASE: ${DB_DATABASE}
+            MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+            MYSQL_PASSWORD: ${DB_PASSWORD}
+            MYSQL_USER: ${DB_USERNAME}
+        volumes:
+            - ./tmp/mysql:/docker-entrypoint-initdb.d
+            - ./tmp/mysql/data:/var/lib/mysql
+        ports:
+            - "3306:3306"
+        networks:
+            - quidkey-shopify-backend-network
+
+networks:
+    quidkey-shopify-backend-network:
+        driver: bridge

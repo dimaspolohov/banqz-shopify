@@ -1,0 +1,21 @@
+.dockerignore
+.editorconfig
+.env
+.gitattributes
+.gitignore
+.phpunit.result.cache
+.styleci.yml
+*.log
+/.git
+/.github
+/.vscode
+/extension
+/node_modules
+/public/build
+/tests
+/tmp
+/vendor
+# /storage
+docker-compose.yml
+phpunit.xml
+README.md

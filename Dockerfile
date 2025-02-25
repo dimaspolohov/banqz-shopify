@@ -1,0 +1,68 @@
+# Build stage for Node.js
+FROM node:18 AS node-builder
+WORKDIR /vite
+COPY package*.json .
+COPY vite.config.js .
+COPY resources resources
+RUN npm install
+RUN npm run build
+
+FROM php:8.2.27-fpm-bookworm
+
+# Install dependencies
+RUN apt-get update && apt-get install -y \
+    curl \
+    git \
+    libjpeg-dev \
+    libonig-dev \
+    libpng-dev \
+    libssl-dev \
+    libxml2-dev \
+    libzip-dev \
+    nginx \
+    unzip \
+    zip
+
+RUN apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# Install PHP extensions
+RUN docker-php-ext-install pdo_mysql mbstring pcntl bcmath opcache
+
+# Get latest Composer
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+# Set working directory
+WORKDIR /var/www/html
+
+# Copy project files
+COPY . .
+COPY .env.example .env
+COPY docker/nginx.conf /etc/nginx/nginx.conf
+
+# Install Composer dependencies
+RUN composer install --no-dev --no-interaction --no-progress && \
+    composer dump-autoload --optimize --classmap-authoritative && \
+    composer clear-cache
+
+# Copy Node.js build
+COPY --from=node-builder /vite/public/build ./public/build
+
+# Set permissions
+RUN chown -R www-data:www-data .
+
+# Nginx configuration
+RUN rm -frv index.nginx-debian.html
+
+# Laravel configuration
+RUN php artisan key:generate --ansi
+# RUN php artisan key:generate && \
+# php artisan storage:link && \
+# php artisan cache:clear && \
+# php artisan view:clear && \
+# php artisan route:clear && \
+# php artisan config:clear && \
+# php artisan optimize:clear
+
+RUN chmod +x docker/start.sh
+
+CMD ["docker/start.sh"]

@@ -80,8 +80,7 @@ class ShopifyController extends Controller
             test: $input['test'],
             currency: $input['currency'],
             merchant_locale: $input['merchant_locale'],
-            proposed_at: $input['proposed_at'],
-            platform: 'shopify'
+            proposed_at: $input['proposed_at']
         );
 
         try {
@@ -161,7 +160,6 @@ class ShopifyController extends Controller
             gid: $input['gid'],
             currency: $input['currency'],
             locale: $input['customer']['locale'],
-            platform: 'Shopify',
             test_transaction: (bool)$input['test'],
         );
 

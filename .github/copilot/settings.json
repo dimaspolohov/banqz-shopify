@@ -1,0 +1,160 @@
+{
+    "github.copilot.enable": {
+        "*": true,
+        "plaintext": false,
+        "markdown": false,
+        "scminput": false
+    },
+    "github.copilot.advanced": {
+        "inlineSuggest.enable": true,
+        "length": 500,
+        "temperature": 0.7,
+        "top_p": 1,
+        "indentationMode": "auto"
+    },
+    "editor.inlineSuggest.enabled": true,
+    "github.copilot.fileTypes": {
+        "php": true,
+        "blade.php": true,
+        "vue": true,
+        "js": true,
+        "ts": true,
+        "json": true,
+        "graphql": true
+    },
+    "github.copilot.patterns": {
+        "laravel": {
+            "models/**/*.php": {
+                "context": [
+                    "eloquent",
+                    "model",
+                    "relationships"
+                ],
+                "prefixPriority": [
+                    "protected $fillable",
+                    "protected $casts",
+                    "public function"
+                ]
+            },
+            "controllers/**/*.php": {
+                "context": [
+                    "controller",
+                    "request",
+                    "response"
+                ],
+                "prefixPriority": [
+                    "public function",
+                    "protected function"
+                ]
+            },
+            "resources/views/**/*.blade.php": {
+                "context": [
+                    "blade",
+                    "template",
+                    "shopify"
+                ],
+                "prefixPriority": [
+                    "@section",
+                    "@extends",
+                    "@include"
+                ]
+            }
+        },
+        "shopify": {
+            "app/Services/Shopify/**/*.php": {
+                "context": [
+                    "shopify",
+                    "api",
+                    "rest",
+                    "graphql"
+                ],
+                "prefixPriority": [
+                    "public function",
+                    "private function"
+                ]
+            },
+            "config/shopify.php": {
+                "context": [
+                    "config",
+                    "shopify",
+                    "credentials"
+                ],
+                "prefixPriority": [
+                    "return ["
+                ]
+            }
+        }
+    },
+    "github.copilot.snippets": {
+        "enabled": true,
+        "paths": [
+            "./app/**/*.php",
+            "./resources/**/*.{php,js,vue}",
+            "./database/**/*.php",
+            "./tests/**/*.php"
+        ]
+    },
+    "github.copilot.templatePatterns": [
+        {
+            "name": "ShopifyApiRequest",
+            "pattern": "shopify_api_request",
+            "description": "Template for Shopify API request using Laravel HTTP client",
+            "body": [
+                "return Http::withHeaders([",
+                "    'X-Shopify-Access-Token' => $this->accessToken,",
+                "    'Content-Type' => 'application/json'",
+                "])->$1($2);"
+            ]
+        },
+        {
+            "name": "ShopifyWebhook",
+            "pattern": "shopify_webhook",
+            "description": "Template for Shopify webhook handling",
+            "body": [
+                "public function handle(Request $request)",
+                "{",
+                "    $data = $request->all();",
+                "    $topic = $request->header('X-Shopify-Topic');",
+                "",
+                "    // Verify webhook",
+                "    if (!$this->verifyWebhook($request)) {",
+                "        return response()->json(['error' => 'Invalid webhook'], 401);",
+                "    }",
+                "",
+                "    // Process webhook data",
+                "    $1",
+                "",
+                "    return response()->json(['success' => true]);",
+                "}"
+            ]
+        }
+    ],
+    "github.copilot.advanced.dockerSupport": true,
+    "github.copilot.advanced.cloudIntegration": {
+        "enabled": true,
+        "services": [
+            "gcp"
+        ]
+    },
+    "github.copilot.advanced.securityChecks": {
+        "enabled": true,
+        "patterns": [
+            "**/*.php",
+            "**/*.js"
+        ]
+    },
+    "github.copilot.advanced.performance": {
+        "cacheSize": "2048mb",
+        "maxFileSize": "5mb",
+        "debounceMs": 150
+    },
+    "github.copilot.advanced.shopify": {
+        "apiVersions": [
+            "2024-04",
+            "2024-10",
+            "2025-01"
+        ],
+        "themeSupport": true,
+        "liquidTemplates": true
+    }
+}

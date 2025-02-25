@@ -344,7 +344,7 @@ return [
 
             [
                 'topic' => env('SHOPIFY_WEBHOOK_1_TOPIC', 'APP_UNINSTALLED'),
-                'address' => env('SHOPIFY_WEBHOOK_1_ADDRESS', 'https://shopify-vm6.one-pix.dev/webhook/app-uninstalled')
+                'address' => env('SHOPIFY_WEBHOOK_1_ADDRESS', 'https://some-app.com/webhook/app-uninstalled'),
             ],
 
     ],
@@ -485,5 +485,5 @@ return [
     */
     'frontend_engine' => env('SHOPIFY_FRONTEND_ENGINE', 'BLADE'),
 
-    'provider_id' => env('SHOPIFY_PAYMENT_PROVIDER_ID', '86736897'),
+    'provider_id' => env('SHOPIFY_PAYMENT_PROVIDER_ID', ''),
 ];
