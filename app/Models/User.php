@@ -12,7 +12,10 @@ use Osiset\ShopifyApp\Traits\ShopModel;
 
 class User extends Authenticatable implements IShopModel
 {
-    use HasApiTokens, HasFactory, Notifiable, ShopModel;
+    use HasApiTokens;
+    use HasFactory;
+    use Notifiable;
+    use ShopModel;
 
     /**
      * The attributes that are mass assignable.

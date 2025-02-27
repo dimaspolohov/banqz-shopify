@@ -164,7 +164,7 @@ return [
     |
     */
 
-    'api_version' => env('SHOPIFY_API_VERSION', '2022-01'),
+    'api_version' => env('SHOPIFY_API_VERSION', '2024-10'),
 
     /*
     |--------------------------------------------------------------------------
@@ -197,7 +197,7 @@ return [
     |
     */
 
-    'api_scopes' => env('SHOPIFY_API_SCOPES', 'read_products,write_products,read_orders,read_customers'),
+    'api_scopes' => env('SHOPIFY_API_SCOPES', 'read_orders,read_customers,read_payment_customizations,write_payment_customizations,read_payment_gateways,write_payment_sessions,write_payment_gateways,read_payment_sessions'),
 
     /*
     |--------------------------------------------------------------------------
@@ -344,7 +344,7 @@ return [
 
             [
                 'topic' => env('SHOPIFY_WEBHOOK_1_TOPIC', 'APP_UNINSTALLED'),
-                'address' => env('SHOPIFY_WEBHOOK_1_ADDRESS', 'https://shopify-vm6.one-pix.dev/webhook/app-uninstalled')
+                'address' => env('SHOPIFY_WEBHOOK_1_ADDRESS', 'https://some-app.com/webhook/app-uninstalled'),
             ],
 
     ],
@@ -381,12 +381,10 @@ return [
     */
 
     'after_authenticate_job' => [
-        /*
-            [
-                'job' => env('AFTER_AUTHENTICATE_JOB'), // example: \App\Jobs\AfterAuthorizeJob::class
-                'inline' => env('AFTER_AUTHENTICATE_JOB_INLINE', false) // False = dispatch job for later, true = dispatch immediately
-            ],
-        */
+        [
+            'job' => \App\Jobs\AfterAuthenticateJob::class, // example: \App\Jobs\AfterAuthorizeJob::class
+            'inline' => env('AFTER_AUTHENTICATE_JOB_INLINE', true) // False = dispatch job for later, true = dispatch immediately
+        ],
     ],
 
     /*
@@ -486,4 +484,6 @@ return [
     |
     */
     'frontend_engine' => env('SHOPIFY_FRONTEND_ENGINE', 'BLADE'),
+
+    'provider_id' => env('SHOPIFY_PAYMENT_PROVIDER_ID', ''),
 ];

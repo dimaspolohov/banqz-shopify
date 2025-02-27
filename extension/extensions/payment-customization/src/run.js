@@ -1,0 +1,51 @@
+// @ts-check
+
+// Use JSDoc annotations for type safety
+/**
+ * @typedef {import("../generated/api").RunInput} RunInput
+ * @typedef {import("../generated/api").FunctionRunResult} FunctionRunResult
+ */
+
+/**
+ * @type {FunctionRunResult}
+ */
+const NO_CHANGES = {
+  operations: []
+};
+
+// The configured entrypoint for the 'purchase.payment-customization.run' extension target
+/**
+ * @param {RunInput} input
+ * @returns {FunctionRunResult}
+ */
+export function run(input) {
+  const country = input.localization.country.isoCode;
+  const myPaymentMethod = input.paymentMethods.find((method) => method.name.includes("Pay with your bank"));
+
+  if (!myPaymentMethod) {
+    return NO_CHANGES;
+  }
+
+  if (country === "GB") {
+    return {
+      operations: [
+        {
+          move: {
+            index: 0,
+            paymentMethodId: myPaymentMethod.id
+          }
+        }
+      ]
+    };
+  }
+
+  return {
+    operations: [
+      {
+        hide: {
+          paymentMethodId: myPaymentMethod.id
+        }
+      }
+    ]
+  };
+}

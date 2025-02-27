@@ -1,0 +1,21 @@
+api_version = "2025-01"
+
+[[extensions]]
+name = "Quidkey payment customisation"
+handle = "quidkey-payment-customization"
+type = "function"
+
+description = "Hide Quidkey payment method for non UK customers"
+
+  [[extensions.targeting]]
+  target = "purchase.payment-customization.run"
+  input_query = "src/run.graphql"
+  export = "run"
+
+  [extensions.build]
+  command = ""
+  path = "dist/function.wasm"
+
+  [extensions.ui.paths]
+  create = "/"
+  details = "/"

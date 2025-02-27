@@ -1,0 +1,11 @@
+query RunInput {
+  localization {
+  	country {
+		isoCode
+  	}
+  }
+  paymentMethods {
+    id
+    name
+  }
+}

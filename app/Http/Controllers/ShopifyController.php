@@ -2,20 +2,33 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\PaymentCompleteRequest;
+use App\Http\Requests\PaymentCreateRequest;
+use App\Http\Requests\RefundCompleteRequest;
+use App\Http\Requests\RefundCreateRequest;
 use App\Http\Requests\ShopUpdateRequest;
-use Illuminate\Contracts\Auth\Authenticatable;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
+use App\Models\Payment;
+use App\Services\Quidkey\Dto\BillingAddressDto;
+use App\Services\Quidkey\Dto\CompletePaymentDto;
+use App\Services\Quidkey\Dto\CreatePaymentDto;
+use App\Services\Quidkey\Dto\CreateRefundDto;
+use App\Services\Quidkey\Dto\CustomerDto;
+use App\Services\Quidkey\IntegrationService;
+use App\Services\Quidkey\PaymentService;
+use Exception;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Routing\Redirector;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Http\JsonResponse;
 
 class ShopifyController extends Controller
 {
-    private Authenticatable $store;
-
-    public function __construct()
+    public function __construct(private IntegrationService $shopifyService, private PaymentService $paymentService)
     {
     }
 
@@ -25,25 +38,179 @@ class ShopifyController extends Controller
         return view('welcome', compact('store'));
     }
 
-    public function store(ShopUpdateRequest $request): RedirectResponse
+    public function refundComplete(RefundCompleteRequest $request): JsonResponse
     {
+        $input = $request->validated();
+
+        Log::info('Refund complete request received: ' . print_r($input, true));
+
+        $payment = Payment::where('payment_id', '=', $input['id'])->firstOrFail();
+
         try {
-            $store = Auth::user();
-            $store->client_id = $request->client_id;
-            $store->client_secret = $request->client_secret;
-            $store->save();
+            if ($input['status'] == 'approved') {
+                $this->shopifyService->refundApprove($payment);
+                $payment->status = Payment::STATUS_REFUND_REFUNDED;
+            } else {
+                $this->shopifyService->refundReject($payment, $input['reason']);
+                $payment->status = Payment::STATUS_REFUND_REJECTED;
+            }
+
+            $payment->save();
+
+            Log::info('Refund successfully completed');
+
+            return response()->json();
+        } catch (Exception $exception) {
+            Log::error('Unable to refund payment, error received - ' . $exception->getMessage());
+            abort(400, $exception->getMessage());
+        }
+    }
+
+    public function refund(RefundCreateRequest $request): JsonResponse
+    {
+        $input = $request->validated();
+
+        Log::info('Refund request received: ' . print_r($input, true));
+
+        $dto = new CreateRefundDto(
+            id: $input['id'],
+            gid: $input['gid'],
+            payment_id: $input['payment_id'],
+            amount: $input['amount'],
+            test: $input['test'],
+            currency: $input['currency'],
+            merchant_locale: $input['merchant_locale'],
+            proposed_at: $input['proposed_at']
+        );
+
+        try {
+            $this->paymentService->refund($dto, $request->header('Shopify-Shop-Domain'));
+
+            Log::info('Refund successfully created');
+
+            return response()->json([], 201);
+        } catch (Exception $exception) {
+            Log::error('Unable to refund payment, error received - ' . $exception->getMessage());
+            abort(400, $exception->getMessage());
+        }
+    }
+
+    public function store(ShopUpdateRequest $request): Application|Factory|View
+    {
+        $store = Auth::user();
+        $store->client_id = $request->client_id;
+        $store->client_secret = $request->client_secret;
+        $store->save();
+
+        try {
+            $this->shopifyService->customization($store);
+            $this->shopifyService->activate($store);
+
+            $date = Carbon::now()->subDays(60)->toDateString();
+            try {
+                $orders =  $this->shopifyService->orders($store, $date);
+                $this->paymentService->import($orders, $store);
+            } catch (Exception $exception) {
+                Log::error('Orders import error - ' . $exception->getMessage());
+            }
         } catch (\Exception $e) {
-            return back()->with('error', $e->getMessage());
+            return view('welcome', ['store' => $store, 'formErrors' => [['message' => $e->getMessage()]]]);
         }
 
-        return back()->with('success', __('You credentials was successfully saved!'));
+        $storeName = explode('.', $store->name)[0];
+        $app_link = "https://admin.shopify.com/store/" . $storeName .
+                    "/settings/payments/alternative-providers/" . config('shopify-app.provider_id');
+
+        return view('welcome', [
+            'store' => $store,
+            'app_link' => $app_link,
+            'success' => true,
+        ]);
     }
 
-    public function payment(Request $request)
+    public function payment(PaymentCreateRequest $request): JsonResponse
     {
+        $input = $request->validated();
+
+        Log::info('Payment request received: ' . print_r($input, true));
+
+        $billingData = $input['customer']['billing_address'];
+
+        $dto = new CreatePaymentDto(
+            customer: new CustomerDto(
+                name:   !empty($billingData['given_name']) ?
+                    $billingData['family_name'] . ' ' . $billingData['given_name'] :
+                    $billingData['family_name'],
+                email: !empty($input['customer']['email']) ? $input['customer']['email'] : 'shopify@test.ru',
+                phone_number: !empty($input['customer']['phone_number']) ? $input['customer']['phone_number'] : ''
+            ),
+            billingAddress: new BillingAddressDto(
+                address_line1: $billingData['line1'],
+                city: $billingData['city'],
+                state_province: $billingData['province'],
+                country: $billingData['country_code'],
+                postal_code: $billingData['postal_code'],
+                company_name: !empty($billingData['company']) ?: '',
+                address_line2: !empty($billingData['line2']) ?: '',
+            ),
+            amount: floatval($input['amount']),
+            order_id: $input['id'],
+            group: $input['group'],
+            session_id: !empty($input['session_id']) ?: '',
+            gid: $input['gid'],
+            currency: $input['currency'],
+            locale: $input['customer']['locale'],
+            test_transaction: (bool)$input['test'],
+        );
+
+        try {
+            $paymentUrl = $this->paymentService
+                ->create($dto, $request->header('Shopify-Shop-Domain'), $input['payment_method']['data']['cancel_url']);
+
+            Log::info('Payment successfully created, payment url - ' . $paymentUrl);
+
+            return response()->json([
+                'redirect_url' => $paymentUrl,
+            ]);
+        } catch (Exception $exception) {
+            Log::error('Unable to create payment, error received - ' . $exception->getMessage());
+            abort(400, $exception->getMessage());
+        }
     }
 
-    public function refund(Request $request)
+    public function complete(PaymentCompleteRequest $request): JsonResponse
     {
+        Log::info('Payment webhook received: ' . print_r($request->json(), true));
+
+        $this->paymentService->complete(new CompletePaymentDto(
+            id: $request->gid,
+            status: $request->status,
+        ));
+
+        return response()->json([
+            'success' => true,
+        ]);
+    }
+
+
+    public function success(Payment $payment): RedirectResponse|Redirector
+    {
+        try {
+            if ($payment->status != Payment::STATUS_COMPLETED) {
+                $fail_url = $this->shopifyService->failed('Payment not completed please try again.', $payment);
+                return redirect($fail_url);
+            }
+
+            $redirectUrl = $this->shopifyService->success($payment);
+            if ($redirectUrl) {
+                return redirect($redirectUrl);
+            }
+
+            $fail_url = $this->shopifyService->failed('Payment processing failed please try again.', $payment);
+            return redirect($fail_url);
+        } catch (Exception $exception) {
+            Log::error('Success payment error - ' . $exception->getMessage());
+            return redirect($payment->cancel_url);
+        }
     }
 }

@@ -1,64 +1,40 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400"></a></p>
+# Quidkey shopify integration
 
-<p align="center">
-<a href="https://travis-ci.org/laravel/framework"><img src="https://travis-ci.org/laravel/framework.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## Requirements
 
-## About Laravel
+1. PHP 8.1
+2. <a href="https://getcomposer.org/">Composer</a>
+3. <a href="https://nodejs.org/en">Node.js</a>
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+There is also a ready-made environment for Laravel-based projects that you can deploy <https://laravel.com/docs/10.x/homestead>
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Laravel Installation
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+1. Download the project from git to the folder with your future site on the server
+2. In the folder with the project, run the `composer install --no-dev` command
+3. Copy the `.env.example` file to the `.env` file and fill in the application parameters:
+    - Url (APP_URL)
+    - parameters starting with DB_ (database connection)
+    - at the very bottom are the SHOPIFY_API_KEY and SHOPIFY_API_SECRET parameters obtained from the dashboard of your Shopify application.
+    - After them are the POSTMARK_SERVER_API_TOKEN and POSTMARK_SENDER_SIGNATURE parameters.
+    - After them are the QUIDKEY_API_URL and QUIDKEY_TEST_MODE parameters (true/false).
+4. Run the `php artisan migrate` command to generate the database structure
+5. Execute the `php artisan key:generate` command.
+6. Bookmark your domain in the Public folder of the project
 
-## Learning Laravel
+More installation details can be found <a href="https://laravel.com/docs/10.x/installation">here</a>
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+If everything is successfully installed, open your website address and you will be redirected to /authenticate with an error - the server only accepts requests from Shopify with authorisation
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 2000 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Configuring Shopify
 
-## Laravel Sponsors
+After installing your server you need to reconfigure the application to the new URL, to do this:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
-
-### Premium Partners
-
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[OP.GG](https://op.gg)**
-- **[WebReinvent](https://webreinvent.com/?utm_source=laravel&utm_medium=github&utm_campaign=patreon-sponsors)**
-- **[Lendio](https://lendio.com)**
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+1. Open the file extension/shopify.app.toml and change the application_url and redirect_urls parameters to your website address (in the redirect_urls field change only the domain, the paths remain the same)
+2. Open the file extension/extensions/quidkey-checkout/shopify.extension.toml and change all parameters ending with _url, specify the address of your website in them.
+3. After changing the parameters you need to publish the changes to Shopify, to do this:
+    - Go to the extension folder and run `npm install` in the console
+    - After installing the modules, run the command `npm run shopify app deploy` which will release your application (you can read more about Shopify CLI features here <https://shopify.dev/docs/api/shopify-cli>).
+    - If everything went well Shopify CLI will show you a link to your release, it can also be found in the versions section of your application dashboard.
+    - When changing configurations Shopify requires validation of your app, to submit your app for validation, open your latest release page and click ‘Submit for Review’ in the top right corner
+    - Once your app has been approved, you will need to click ‘Release’ on your latest release page and your app will be released.
