@@ -4,6 +4,7 @@ namespace App\Services\Quidkey;
 
 use App\Http\Middleware\AuthPaymentsRequest;
 use App\Models\Payment;
+use Exception;
 use Osiset\BasicShopifyAPI\BasicShopifyAPI;
 use Osiset\BasicShopifyAPI\Options;
 use Osiset\BasicShopifyAPI\Session;
@@ -14,6 +15,9 @@ class ShopifyService
 {
     protected BasicShopifyAPI $api;
 
+    /**
+     * @throws Exception
+     */
     public function __construct()
     {
         $options = new Options();

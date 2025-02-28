@@ -82,21 +82,4 @@ class ApiService
 
         return self::$token;
     }
-
-    public static function validateToken(string $token): bool
-    {
-        $response = Http::post(self::getApiUrl() . '/oauth2/token', ['token' => $token]);
-
-        if (!$response['success']) {
-            Log::error('Token is invalid - ' . print_r($response->json(), true));
-            return false;
-        }
-
-        if (!empty($response['data']['isExpired']) && $response['data']['isExpired']) {
-            Log::error('Token is expired - ' . print_r($response->json(), true));
-            return false;
-        }
-
-        return true;
-    }
 }
