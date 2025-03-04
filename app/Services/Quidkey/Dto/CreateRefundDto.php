@@ -13,7 +13,7 @@ class CreateRefundDto
         public string $currency = 'GBP',
         public ?string $merchant_locale = 'en',
         public string $proposed_at,
-        public ?string $platform = 'Shopify',
+        public ?string $platform = 'shopify',
     ) {
     }
 

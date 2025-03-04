@@ -14,7 +14,7 @@ class CreatePaymentDto
         public ?string $gid,
         public ?string $currency = 'GBP',
         public ?string $locale = 'en_GB',
-        public ?string $platform = 'Shopify',
+        public ?string $platform = 'shopify',
         public ?string $device_type = 'mobile',
         public ?bool $test_transaction = false,
         public ?string $success_url_redirect = null,
