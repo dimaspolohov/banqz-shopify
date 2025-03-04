@@ -33,9 +33,14 @@ class PaymentService
             throw new Exception("Shop not found");
         }
 
-        $apiService = new ApiService($shop);
-        $response = Http::withHeaders($apiService->getHeaders())
-                        ->post($apiService->getApiUrl() . '/refund-session', $dto->toArray());
+        try {
+            $apiService = new ApiService($shop);
+            $response = Http::withHeaders($apiService->getHeaders())
+                            ->post($apiService->getApiUrl() . '/refund-session', $dto->toArray());
+        } catch (Exception $e) {
+            Log::error(print_r($e->getMessage(), true));
+            throw new Exception("Failed to create refund.");
+        }
 
         Log::info('Refund Quidkey response - ' . print_r($response->json(), true));
 
