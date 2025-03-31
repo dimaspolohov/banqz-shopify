@@ -15,10 +15,14 @@ use App\Http\Controllers\ShopifyController;
 |
 */
 
-Route::post('/payment', [ShopifyController::class, 'payment'])->name('shopify.payment');
-Route::post('/refund', [ShopifyController::class, 'refund'])->name('shopify.refund');
-Route::post('/refund/status', [ShopifyController::class, 'refundComplete'])->name('shopify.refund.complete');
-Route::post('/payment/complete', [ShopifyController::class, 'complete'])->name('shopify.complete');
+Route::controller(ShopifyController::class)->group(function () {
+    Route::post('/payment', 'payment')->name('shopify.payment');
+    Route::post('/refund', 'refund')->name('shopify.refund');
+    Route::middleware('verify.quidkey.webhook')->group(function () {
+        Route::post('/refund/status', 'refundComplete')->name('shopify.refund.complete');
+        Route::post('/payment/complete', 'complete')->name('shopify.complete');
+    });
+});
 
 Route::prefix('/webhooks')
      ->middleware(['auth.webhook'])
