@@ -98,6 +98,12 @@ class ShopifyController extends Controller
     public function store(ShopUpdateRequest $request): Application|Factory|View
     {
         $store = Auth::user();
+
+        $redirect_activate = false;
+        if(empty($store->client_id) && empty($store->client_secret)){
+            $redirect_activate = true;
+        }
+
         $store->client_id = $request->client_id;
         $store->client_secret = $request->client_secret;
         $store->save();
@@ -117,9 +123,9 @@ class ShopifyController extends Controller
             return view('welcome', ['store' => $store, 'formErrors' => [['message' => $e->getMessage()]]]);
         }
 
-        $storeName = explode('.', $store->name)[0];
-        $app_link = "https://admin.shopify.com/store/" . $storeName .
-                    "/settings/payments/alternative-providers/" . config('shopify-app.provider_id');
+        $api_key = config('shopify-app.api_key');
+
+        $app_link = "https://{$store->name}/services/payments_partners/gateways/{$api_key}/settings";
 
         return view('welcome', [
             'store' => $store,
@@ -141,7 +147,7 @@ class ShopifyController extends Controller
                 name:   !empty($billingData['given_name']) ?
                     $billingData['family_name'] . ' ' . $billingData['given_name'] :
                     $billingData['family_name'],
-                email: !empty($input['customer']['email']) ? $input['customer']['email'] : 'shopify@test.ru',
+                email: !empty($input['customer']['email']) ? $input['customer']['email'] : '',
                 phone_number: !empty($input['customer']['phone_number']) ? $input['customer']['phone_number'] : ''
             ),
             billingAddress: new BillingAddressDto(
