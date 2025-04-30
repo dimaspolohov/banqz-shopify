@@ -120,22 +120,4 @@ class PaymentService
             $payment->save();
         }
     }
-
-    /**
-     * @throws Exception
-     */
-    #[NoReturn]
-    public function import(ResponseAccess $orders, Authenticatable $shop): void
-    {
-        $apiService = new ApiService($shop);
-        $response = Http::asJson()->withHeaders($apiService->getHeaders())
-                        ->withBody(json_encode(['orders' => $orders->toArray()]), 'application/json')
-                        ->post($apiService->getApiUrl() . '/shopify-orders/bulk');
-
-        if (!$response['success']) {
-            Log::error('Orders import error - ' . print_r($orders->toArray(), true));
-            Log::error(print_r($response->json(), true));
-            throw new Exception("Failed import orders.");
-        }
-    }
 }
