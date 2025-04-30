@@ -14,13 +14,11 @@ use Osiset\ShopifyApp\Objects\Values\ShopDomain;
 use Osiset\ShopifyApp\Util;
 use Closure;
 
-
 /**
  * Rewrite original method to fix request variable name
  */
 class VerifyShopify extends \Osiset\ShopifyApp\Http\Middleware\VerifyShopify
 {
-
     /**
      * Undocumented function.
      *
