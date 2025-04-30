@@ -109,7 +109,6 @@ class ShopifyController extends Controller
         $store->save();
 
         try {
-            $this->shopifyService->customization($store);
             $this->shopifyService->activate($store);
         } catch (\Exception $e) {
             return view('welcome', ['store' => $store, 'formErrors' => [['message' => $e->getMessage()]]]);
