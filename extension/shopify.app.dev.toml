@@ -13,7 +13,7 @@ api_version = "2024-10"
 redirect_urls = [ "https://checkout-dev.quidkey.com/authenticate" ]
 
 [pos]
-embedded = false
+embedded = true
 
 [build]
 dev_store_url = "ipad-mini-test.myshopify.com"

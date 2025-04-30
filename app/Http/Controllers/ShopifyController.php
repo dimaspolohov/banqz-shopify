@@ -95,7 +95,7 @@ class ShopifyController extends Controller
         }
     }
 
-    public function store(ShopUpdateRequest $request): Application|Factory|View
+    public function store(ShopUpdateRequest $request): Application|Factory|View|RedirectResponse
     {
         $store = Auth::user();
 
@@ -125,7 +125,7 @@ class ShopifyController extends Controller
 
         $api_key = config('shopify-app.api_key');
 
-        $app_link = "https://{$store->name}/services/payments_partners/gateways/{$api_key}/settings";
+        return redirect("https://{$store->name}/services/payments_partners/gateways/{$api_key}/settings");
 
         return view('welcome', [
             'store' => $store,

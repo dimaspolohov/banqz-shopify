@@ -2,16 +2,79 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
+use Assert\AssertionFailedException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use Osiset\ShopifyApp\Exceptions\SignatureVerificationException;
+use Osiset\ShopifyApp\Objects\Values\NullableSessionId;
+use Osiset\ShopifyApp\Objects\Values\SessionToken;
+use Osiset\ShopifyApp\Objects\Values\ShopDomain;
 use Osiset\ShopifyApp\Util;
+use Closure;
+
 
 /**
  * Rewrite original method to fix request variable name
  */
 class VerifyShopify extends \Osiset\ShopifyApp\Http\Middleware\VerifyShopify
 {
+
+    /**
+     * Undocumented function.
+     *
+     * @param Request $request The request object.
+     * @param Closure $next    The next action.
+     *
+     * @throws SignatureVerificationException If HMAC verification fails.
+     *
+     * @return mixed
+     */
+    public function handle(Request $request, Closure $next)
+    {
+
+        // Verify the HMAC (if available)
+        $hmacResult = $this->verifyHmac($request);
+        if ($hmacResult === false) {
+            // Invalid HMAC
+            throw new SignatureVerificationException('Unable to verify signature.');
+        }
+
+        // Continue if current route is an auth or billing route
+        if (Str::contains($request->getRequestUri(), ['/authenticate', '/billing'])) {
+            return $next($request);
+        }
+
+        if (!Util::useNativeAppBridge()) {
+            $storeResult = !$this->isApiRequest($request) && $this->checkPreviousInstallation($request);
+
+            if ($storeResult) {
+                return $next($request);
+            }
+        }
+
+        $tokenSource = $this->getAccessTokenFromRequest($request);
+
+        if ($tokenSource === null && !$this->checkPreviousInstallation($request)) {
+            //Check if there is a store record in the database
+            return $this->handleInvalidShop($request);
+        }
+
+        $shop = ShopDomain::fromRequest($request);
+        $shop = $this->shopQuery->getByDomain($shop, [], true);
+
+        // Override auth guard
+        if (($guard = Util::getShopifyConfig('shop_auth_guard'))) {
+            $this->auth->setDefaultDriver($guard);
+        }
+
+        // All is well, login the shop
+        $this->auth->login($shop);
+
+        return $next($request);
+    }
+
     /**
      * Get the token from request (if available).
      *
@@ -22,6 +85,10 @@ class VerifyShopify extends \Osiset\ShopifyApp\Http\Middleware\VerifyShopify
     protected function getAccessTokenFromRequest(Request $request): ?string
     {
         $token = !empty($request->get('id_token')) ? $request->get('id_token') : $request->get('token');
+
+        if (empty($token) && !empty($request->get('session'))) {
+            $token = $request->get('session');
+        }
         if (Util::getShopifyConfig('turbo_enabled')) {
             if ($request->bearerToken()) {
                 // Bearer tokens collect.
