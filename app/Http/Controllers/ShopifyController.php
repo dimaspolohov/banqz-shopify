@@ -109,16 +109,7 @@ class ShopifyController extends Controller
         $store->save();
 
         try {
-            $this->shopifyService->customization($store);
             $this->shopifyService->activate($store);
-
-            $date = Carbon::now()->subDays(60)->toDateString();
-            try {
-                $orders =  $this->shopifyService->orders($store, $date);
-                $this->paymentService->import($orders, $store);
-            } catch (Exception $exception) {
-                Log::error('Orders import error - ' . $exception->getMessage());
-            }
         } catch (\Exception $e) {
             return view('welcome', ['store' => $store, 'formErrors' => [['message' => $e->getMessage()]]]);
         }
