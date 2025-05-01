@@ -74,6 +74,28 @@ class VerifyShopify extends \Osiset\ShopifyApp\Http\Middleware\VerifyShopify
     }
 
     /**
+     * Verify HMAC data, if present.
+     *
+     * @param Request $request The request object.
+     *
+     * @throws SignatureVerificationException
+     *
+     * @return bool|null
+     */
+    protected function verifyHmac(Request $request): ?bool
+    {
+        $hmac = $this->getHmacFromRequest($request);
+        if ($hmac['source'] === null) {
+            return false;
+        }
+
+        // We have HMAC, validate it
+        $data = $this->getRequestData($request, $hmac['source']);
+
+        return $this->apiHelper->verifyRequest($data);
+    }
+
+    /**
      * Get the token from request (if available).
      *
      * @param  Request  $request  The request object.
