@@ -2,7 +2,7 @@
 
 client_id = "c5894395c6c6a24dc19623e9cfe4d8d4"
 application_url = "https://checkout.quidkey.com/"
-embedded = true
+embedded = false
 name = "Quidkey Checkout"
 handle = "quidkey-checkout"
 
@@ -13,7 +13,7 @@ api_version = "2024-10"
 redirect_urls = [ "https://checkout.quidkey.com/authenticate" ]
 
 [pos]
-embedded = true
+embedded = false
 
 [build]
 dev_store_url = "ipad-mini-test.myshopify.com"
