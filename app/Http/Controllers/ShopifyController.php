@@ -8,6 +8,7 @@ use App\Http\Requests\RefundCompleteRequest;
 use App\Http\Requests\RefundCreateRequest;
 use App\Http\Requests\ShopUpdateRequest;
 use App\Models\Payment;
+use App\Models\User;
 use App\Services\Quidkey\Dto\BillingAddressDto;
 use App\Services\Quidkey\Dto\CompletePaymentDto;
 use App\Services\Quidkey\Dto\CreatePaymentDto;
@@ -25,6 +26,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Http\JsonResponse;
+use Osiset\ShopifyApp\Objects\Values\ShopDomain;
 
 class ShopifyController extends Controller
 {
@@ -98,12 +100,16 @@ class ShopifyController extends Controller
     public function store(ShopUpdateRequest $request): Application|Factory|View|RedirectResponse
     {
         $store = Auth::user();
+        if(empty($store)){
+            $shop = ShopDomain::fromRequest($request);
+            $store = User::where('name', $shop->toNative())->first();
+        }
 
-        if(empty($store->client_id)){
+        if(!empty($request->client_id)){
             $store->client_id = $request->client_id;
         }
 
-        if(empty($store->client_secret)){
+        if(!empty($request->client_secret)){
             $store->client_secret = $request->client_secret;
         }
         $store->save();
