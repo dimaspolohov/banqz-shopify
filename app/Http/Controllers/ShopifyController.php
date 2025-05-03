@@ -99,13 +99,13 @@ class ShopifyController extends Controller
     {
         $store = Auth::user();
 
-        $redirect_activate = false;
-        if(empty($store->client_id) && empty($store->client_secret)){
-            $redirect_activate = true;
+        if(empty($store->client_id)){
+            $store->client_id = $request->client_id;
         }
 
-        $store->client_id = $request->client_id;
-        $store->client_secret = $request->client_secret;
+        if(empty($store->client_secret)){
+            $store->client_secret = $request->client_secret;
+        }
         $store->save();
 
         try {
