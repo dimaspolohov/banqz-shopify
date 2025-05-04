@@ -1,6 +1,6 @@
 # Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
 
-client_id = "d6c16a063cad264070200986d0e7f0e1"
+client_id = "820796aa102a7875fa6dc7b511e2b498"
 application_url = "https://checkout-dev.quidkey.com/"
 embedded = false
 name = "Dev Quidkey Checkout"
