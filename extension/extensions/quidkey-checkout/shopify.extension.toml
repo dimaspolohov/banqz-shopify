@@ -30,4 +30,3 @@ buyer_label = "Pay with your bank"
 
 [[extensions.targeting]]
 target = "payments.offsite.render"
-a
