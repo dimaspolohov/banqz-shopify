@@ -14,18 +14,6 @@
                         </svg>
                     </a>
                 </p>
-                @if(!empty($formErrors) || !empty($success))
-                    <div id="alert" class="alert-box">
-                        @if (!empty($success))
-                            @include('notice.success')
-                        @endif
-                        @if (!empty($formErrors))
-                            @foreach($formErrors as $error)
-                                @include('notice.error')
-                            @endforeach
-                        @endif
-                    </div>
-                @endif
                 <form method="POST" action="{{route('shopify.store')}}" class="form-quidkey grid grid-cols-1 p-3">
                     @csrf
                     <input type="hidden" name="shop" value="{{$store->name}}">
@@ -84,7 +72,18 @@
                         <p class='text-danger text-xs pt-1'>{{ $message }}</p>
                         @enderror
                     </div>
-
+                    @if(!empty($formErrors) || !empty($success))
+                        <div id="alert" class="alert-box">
+                            @if (!empty($success))
+                                @include('notice.success')
+                            @endif
+                            @if (!empty($formErrors))
+                                @foreach($formErrors as $error)
+                                    @include('notice.error')
+                                @endforeach
+                            @endif
+                        </div>
+                    @endif
                     <div class="button-box">
                         <button type="submit" class="btn btn-primary">Connect Quidkey</button>
                     </div>
