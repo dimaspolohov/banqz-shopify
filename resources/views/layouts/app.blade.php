@@ -13,7 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=League+Spartan:wght@100..900&display=swap" rel="stylesheet">
     <link href="/assets/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MCw98/SFnGE8fJT3GXwEOngsV7Zt27NXFoaoApmYm81iuXoPkFOJwJ8ERdknLPMO" crossorigin="anonymous">
 
-    <link id="pagestyle" href="/assets/css/app.css?v={{time()}}" rel="stylesheet"/>
+    <link id="pagestyle" href="/assets/css/app.css" rel="stylesheet"/>
 </head>
 <body class="antialiased">
 <header class="pt-3 mt-1 ml-2">
