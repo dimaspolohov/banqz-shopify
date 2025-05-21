@@ -5,3 +5,9 @@
         Please activate your app by clicking <a target="_blank" href="{{$app_link}}">here</a>
     </p>
 </div>
+
+@push('js')
+    <script>
+
+    </script>
+@endpush

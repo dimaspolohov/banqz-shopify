@@ -122,7 +122,7 @@ class ShopifyController extends Controller
 
         $api_key = config('shopify-app.api_key');
 
-        return redirect("https://{$store->name}/services/payments_partners/gateways/{$api_key}/settings");
+        $app_link = "https://{$store->name}/services/payments_partners/gateways/{$api_key}/settings";
 
         return view('welcome', [
             'store' => $store,
