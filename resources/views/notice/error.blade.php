@@ -12,5 +12,5 @@
         </defs>
     </svg>
     <b>Connection failed.</b>
-    <p>Connection failed. Please check your credentials or contact us at <a href="mailto:support@quidkey.com">support@quidkey.com.</a></p>
+    <p>{!! $error['message'] !!}</p>
 </div>

@@ -9,6 +9,7 @@ use App\Http\Requests\RefundCreateRequest;
 use App\Http\Requests\ShopUpdateRequest;
 use App\Models\Payment;
 use App\Models\User;
+use App\Services\Quidkey\ApiService;
 use App\Services\Quidkey\Dto\BillingAddressDto;
 use App\Services\Quidkey\Dto\CompletePaymentDto;
 use App\Services\Quidkey\Dto\CreatePaymentDto;
@@ -115,9 +116,17 @@ class ShopifyController extends Controller
         $store->save();
 
         try {
+            $apiService = new ApiService($store);
+
+            $apiService->getToken();
+        } catch (\Exception $e) {
+            return view('welcome', ['store' => $store, 'formErrors' => [['message' => 'Connection failed. Please check your credentials or contact us at <a href="mailto:support@quidkey.com">support@quidkey.com.</a>']]]);
+        }
+
+        try {
             $this->shopifyService->activate($store);
         } catch (\Exception $e) {
-            return view('welcome', ['store' => $store, 'formErrors' => [['message' => $e->getMessage()]]]);
+            return view('welcome', ['store' => $store, 'formErrors' => [['message' => 'Shopify activation failed. Please check your credentials or contact us at <a href="mailto:support@quidkey.com">support@quidkey.com.</a>']]]);
         }
 
         $api_key = config('shopify-app.api_key');
