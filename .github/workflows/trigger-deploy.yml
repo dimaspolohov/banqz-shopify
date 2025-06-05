@@ -16,7 +16,7 @@ on:
         type: string
         default: latest
         
-run-name: ${{ github.event_name == 'workflow_dispatch' && format('{0} | {1} | {2}', inputs.service_name, inputs.region, inputs.image) || '' }}
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('{0} | {1} | {2}', inputs.service_name, inputs.region, inputs.tag) || '' }}
 jobs:
   deploy:
     uses: Banqzinc/banqz-actions/.github/workflows/deploy-to-cloudrun.yml@main
