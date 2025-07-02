@@ -1,0 +1,9 @@
+[[extensions]]
+name = "Quidkey Express Checkout"
+type = "theme"
+handle = "quidkey-express-checkout"
+
+[[blocks]]
+name = "Quidkey Express Checkout"
+target = "head"
+snippet = "express-checkout-snippet"
