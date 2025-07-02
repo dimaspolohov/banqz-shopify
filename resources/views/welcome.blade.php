@@ -1,149 +1,123 @@
-@extends('shopify-app::layouts.default')
+@extends('layouts.app')
 
 @section('content')
-<!DOCTYPE html>
-    <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-
-        <title>{{ $shopDomain ?? Auth::user()->name }}</title>
-
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
-
-        <!-- Styles -->
-        <style>
-            /*! normalize.css v8.0.1 | MIT License | github.com/necolas/normalize.css */html{line-height:1.15;-webkit-text-size-adjust:100%}body{margin:0}a{background-color:transparent}[hidden]{display:none}html{font-family:system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,Noto Sans,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;line-height:1.5}*,:after,:before{box-sizing:border-box;border:0 solid #e2e8f0}a{color:inherit;text-decoration:inherit}svg,video{display:block;vertical-align:middle}video{max-width:100%;height:auto}.bg-white{--bg-opacity:1;background-color:#fff;background-color:rgba(255,255,255,var(--bg-opacity))}.bg-gray-100{--bg-opacity:1;background-color:#f7fafc;background-color:rgba(247,250,252,var(--bg-opacity))}.border-gray-200{--border-opacity:1;border-color:#edf2f7;border-color:rgba(237,242,247,var(--border-opacity))}.border-t{border-top-width:1px}.flex{display:flex}.grid{display:grid}.hidden{display:none}.items-center{align-items:center}.justify-center{justify-content:center}.font-semibold{font-weight:600}.h-5{height:1.25rem}.h-8{height:2rem}.h-16{height:4rem}.text-sm{font-size:.875rem}.text-lg{font-size:1.125rem}.leading-7{line-height:1.75rem}.mx-auto{margin-left:auto;margin-right:auto}.ml-1{margin-left:.25rem}.mt-2{margin-top:.5rem}.mr-2{margin-right:.5rem}.ml-2{margin-left:.5rem}.mt-4{margin-top:1rem}.ml-4{margin-left:1rem}.mt-8{margin-top:2rem}.ml-12{margin-left:3rem}.-mt-px{margin-top:-1px}.max-w-6xl{max-width:72rem}.min-h-screen{min-height:100vh}.overflow-hidden{overflow:hidden}.p-6{padding:1.5rem}.py-4{padding-top:1rem;padding-bottom:1rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.pt-8{padding-top:2rem}.fixed{position:fixed}.relative{position:relative}.top-0{top:0}.right-0{right:0}.shadow{box-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px 0 rgba(0,0,0,.06)}.text-center{text-align:center}.text-gray-200{--text-opacity:1;color:#edf2f7;color:rgba(237,242,247,var(--text-opacity))}.text-gray-300{--text-opacity:1;color:#e2e8f0;color:rgba(226,232,240,var(--text-opacity))}.text-gray-400{--text-opacity:1;color:#cbd5e0;color:rgba(203,213,224,var(--text-opacity))}.text-gray-500{--text-opacity:1;color:#a0aec0;color:rgba(160,174,192,var(--text-opacity))}.text-gray-600{--text-opacity:1;color:#718096;color:rgba(113,128,150,var(--text-opacity))}.text-gray-700{--text-opacity:1;color:#4a5568;color:rgba(74,85,104,var(--text-opacity))}.text-gray-900{--text-opacity:1;color:#1a202c;color:rgba(26,32,44,var(--text-opacity))}.underline{text-decoration:underline}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.w-5{width:1.25rem}.w-8{width:2rem}.w-auto{width:auto}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}@media (min-width:640px){.sm\:rounded-lg{border-radius:.5rem}.sm\:block{display:block}.sm\:items-center{align-items:center}.sm\:justify-start{justify-content:flex-start}.sm\:justify-between{justify-content:space-between}.sm\:h-20{height:5rem}.sm\:ml-0{margin-left:0}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:pt-0{padding-top:0}.sm\:text-left{text-align:left}.sm\:text-right{text-align:right}}@media (min-width:768px){.md\:border-t-0{border-top-width:0}.md\:border-l{border-left-width:1px}.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (min-width:1024px){.lg\:px-8{padding-left:2rem;padding-right:2rem}}@media (prefers-color-scheme:dark){.dark\:bg-gray-800{--bg-opacity:1;background-color:#2d3748;background-color:rgba(45,55,72,var(--bg-opacity))}.dark\:bg-gray-900{--bg-opacity:1;background-color:#1a202c;background-color:rgba(26,32,44,var(--bg-opacity))}.dark\:border-gray-700{--border-opacity:1;border-color:#4a5568;border-color:rgba(74,85,104,var(--border-opacity))}.dark\:text-white{--text-opacity:1;color:#fff;color:rgba(255,255,255,var(--text-opacity))}.dark\:text-gray-400{--text-opacity:1;color:#cbd5e0;color:rgba(203,213,224,var(--text-opacity))}.dark\:text-gray-500{--tw-text-opacity:1;color:#6b7280;color:rgba(107,114,128,var(--tw-text-opacity))}}
-        </style>
-        <!-- Styles -->
-        <style>
-            body {
-                font-family: 'Inter', serif;
-            }
-
-            .store-header, .store-label{
-                font-size: 16px;
-                font-weight: 500;
-                margin-bottom: 4px;
-            }
-
-            input{
-                border: 2px solid #e2e8f0;
-                width: 540px;
-                border-radius: 4px;
-                padding: 1rem;
-            }
-
-            button{
-                font-family: 'Inter', serif;
-                color: #FFFFFF;
-                background-color: #303030;
-                padding: 10px 20px;
-                border-radius: 4px;
-                cursor: pointer;
-            }
-
-            .pt-0{
-                padding-top: 0;
-            }
-
-            .alert-box{
-                margin-left: 1.5rem;
-                margin-top: 1.5rem;
-                line-height: 25px;
-            }
-
-            .alert-box p{
-                margin-bottom: 0;
-                margin-top: -1px;
-                font-size: 14px;
-            }
-
-            .alert{
-                display: flex;
-            }
-
-            .alert img{
-                width: 20px;
-                height: 20px;
-                margin-right: 8px;
-            }
-
-            a{
-                text-decoration: underline;
-                color: revert;
-            }
-        </style>
-    </head>
-    <body class="antialiased">
-    <div class="relative flex items-top justify-center min-h-screen bg-gray-100 dark:bg-gray-900 sm:items-center py-4 sm:pt-0">
+    <div class="relative flex items-top justify-center min-h-screen bg-white sm:items-center sm:pt-0">
         <div class="max-w-6xl mx-auto sm:px-6 lg:px-8">
-            <div class="flex justify-center pt-8 sm:justify-start sm:pt-0 store-header">
-                You shop is {{ $shopDomain ?? Auth::user()->name }}
-            </div>
-
-            <div class="mt-8 bg-white dark:bg-gray-800 overflow-hidden shadow sm:rounded-lg">
-                @if(!empty($formErrors) || !empty($success))
-                    <div id="alert" class="alert-box">
-                        @if (!empty($success))
-                            @include('notice.success')
-
-                        @endif
-                        @if (!empty($formErrors))
-                            @foreach($formErrors as $error)
-                                    @include('notice.error')
-                            @endforeach
-                        @endif
-                    </div>
-                @endif
-                <form method="POST" action="{{route('shopify.store')}}" class="grid grid-cols-1">
+            <div class="bg-white overflow-hidden form-box container">
+                <h5>Welcome {{ $shopDomain ?? Auth::user()->name }}</h5>
+                <p class="text-center subtitle">
+                    To connect your Quidkey account, please enter your Client ID and Client Secret. You can find these in your Quidkey Merchant Portal.
+                    <a class="tooltip-help" data-toggle="tooltip" data-placement="bottom" data-html="true" title="1. Go to your <a target='_blank' href='https://merchants.quidkey.com/login'>Quidkey Merchant Portal</a>.<br>2. Navigate to Install <b>Quidkey > Connect Account</b>.<br>3. Copy your <b>Client ID</b> and <b>Client Secret</b>.<br>4. Paste them below and click <b>Connect Quidkey</b>.">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-info-circle" viewBox="0 0 16 16">
+                            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+                            <path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0"/>
+                        </svg>
+                    </a>
+                </p>
+                <form method="POST" action="{{route('shopify.store')}}" class="form-quidkey grid grid-cols-1 p-3">
                     @csrf
                     <input type="hidden" name="shop" value="{{$store->name}}">
-                    <div class="p-6" style="    padding-top: 18px;">
-                        <div class="flex items-center">
-                            <label for="client_id" class="leading-7 font-semibold store-label">Client ID</label>
-                        </div>
-                        <div>
-                            <input type="text" id="client_id" name="client_id" value="{{$store->client_id}}" placeholder="Enter client id value" required>
-                            @error('client_id')
-                                <p class='text-danger text-xs pt-1'> {{ $message }} </p>
-                            @enderror
-                        </div>
+                    <div class="form-group">
+                        <label for="client_id" class="leading-7 font-semibold store-label">Client ID</label>
+                        <input type="text" id="client_id" name="client_id" value="{{$store->client_id}}" placeholder="Enter client id value" required>
+                        @error('client_id')
+                        <p class='text-danger text-xs pt-1'> {{ $message }} </p>
+                        @enderror
                     </div>
 
-                    <div class="p-6 pt-0 border-t border-gray-200 dark:border-gray-700 md:border-t-0 md:border-l">
-                        <div class="flex items-center">
-                            <label for="client_secret" class="leading-7 font-semibold store-label">Client secret</label>
+                    <div class="form-group relative">
+                        <label for="client_secret" class="leading-7 font-semibold store-label">Client secret</label>
+                        <div class="flex flex-row">
+                            <input type="password" id="client_secret" name="client_secret" value="{{ $store->client_secret }}" placeholder="Enter client secret value" required class="pr-10 w-full">
+
+                            <!-- Кнопка-глаз -->
+                            <a type="button" onclick="toggleSecretVisibility()" class="eye-button" id="toggle-secret">
+                                <!-- SVG открытого глаза по умолчанию -->
+                                <span id="eye-open">
+                                <!-- вставляем открытый глаз -->
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                    <g clip-path="url(#clip0_979_112)">
+                                        <path d="M0.666016 7.99996C0.666016 7.99996 3.33268 2.66663 7.99935 2.66663C12.666 2.66663 15.3327 7.99996 15.3327 7.99996C15.3327 7.99996 12.666 13.3333 7.99935 13.3333C3.33268 13.3333 0.666016 7.99996 0.666016 7.99996Z" stroke="#C2C9D1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <path d="M0.666016 7.99996C0.666016 7.99996 3.33268 2.66663 7.99935 2.66663C12.666 2.66663 15.3327 7.99996 15.3327 7.99996C15.3327 7.99996 12.666 13.3333 7.99935 13.3333C3.33268 13.3333 0.666016 7.99996 0.666016 7.99996Z" stroke="black" stroke-opacity="0.25" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <path d="M8 10C9.10457 10 10 9.10457 10 8C10 6.89543 9.10457 6 8 6C6.89543 6 6 6.89543 6 8C6 9.10457 6.89543 10 8 10Z" stroke="#C2C9D1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <path d="M8 10C9.10457 10 10 9.10457 10 8C10 6.89543 9.10457 6 8 6C6.89543 6 6 6.89543 6 8C6 9.10457 6.89543 10 8 10Z" stroke="black" stroke-opacity="0.25" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </g>
+                                    <defs>
+                                        <clipPath id="clip0_979_112">
+                                            <rect width="16" height="16" fill="white"/>
+                                        </clipPath>
+                                    </defs>
+                                </svg>
+                            </span>
+                                <span id="eye-closed" style="display: none;">
+            <!-- вставляем закрытый глаз -->
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                    <g clip-path="url(#clip0_980_575)">
+                                        <path d="M6.59935 2.82664C7.05824 2.71923 7.52806 2.66554 7.99935 2.66664C12.666 2.66664 15.3327 7.99998 15.3327 7.99998C14.928 8.75705 14.4454 9.4698 13.8927 10.1266M9.41268 9.41331C9.22958 9.60981 9.00878 9.76741 8.76345 9.87673C8.51812 9.98604 8.25328 10.0448 7.98474 10.0496C7.7162 10.0543 7.44946 10.0049 7.20042 9.9043C6.95139 9.80371 6.72516 9.654 6.53525 9.46408C6.34533 9.27416 6.19561 9.04794 6.09502 8.7989C5.99443 8.54987 5.94503 8.28312 5.94977 8.01458C5.95451 7.74604 6.01329 7.48121 6.1226 7.23587C6.23191 6.99054 6.38952 6.76974 6.58602 6.58664M11.9593 11.96C10.8197 12.8286 9.43209 13.3099 7.99935 13.3333C3.33268 13.3333 0.666016 7.99998 0.666016 7.99998C1.49528 6.45457 2.64544 5.10438 4.03935 4.03998L11.9593 11.96Z" stroke="#C2C9D1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <path d="M6.59935 2.82664C7.05824 2.71923 7.52806 2.66554 7.99935 2.66664C12.666 2.66664 15.3327 7.99998 15.3327 7.99998C14.928 8.75705 14.4454 9.4698 13.8927 10.1266M9.41268 9.41331C9.22958 9.60981 9.00878 9.76741 8.76345 9.87673C8.51812 9.98604 8.25328 10.0448 7.98474 10.0496C7.7162 10.0543 7.44946 10.0049 7.20042 9.9043C6.95139 9.80371 6.72516 9.654 6.53525 9.46408C6.34533 9.27416 6.19561 9.04794 6.09502 8.7989C5.99443 8.54987 5.94503 8.28312 5.94977 8.01458C5.95451 7.74604 6.01329 7.48121 6.1226 7.23587C6.23191 6.99054 6.38952 6.76974 6.58602 6.58664M11.9593 11.96C10.8197 12.8286 9.43209 13.3099 7.99935 13.3333C3.33268 13.3333 0.666016 7.99998 0.666016 7.99998C1.49528 6.45457 2.64544 5.10438 4.03935 4.03998L11.9593 11.96Z" stroke="black" stroke-opacity="0.25" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <path d="M0.666016 0.666626L15.3327 15.3333" stroke="#C2C9D1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <path d="M0.666016 0.666626L15.3327 15.3333" stroke="black" stroke-opacity="0.25" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </g>
+                                    <defs>
+                                        <clipPath id="clip0_980_575">
+                                            <rect width="16" height="16" fill="white"/>
+                                        </clipPath>
+                                    </defs>
+                                </svg>
+                            </span>
+                            </a>
                         </div>
-                        <div>
-                            <input type="text" id="client_secret" name="client_secret" value="{{$store->client_secret}}" placeholder="Enter client secret value" required>
-                            @error('client_secret')
-                                <p class='text-danger text-xs pt-1'> {{ $message }} </p>
-                            @enderror
+
+                        @error('client_secret')
+                        <p class='text-danger text-xs pt-1'>{{ $message }}</p>
+                        @enderror
+                    </div>
+                    @if(!empty($formErrors) || !empty($success))
+                        <div id="alert" class="alert-box">
+                            @if (!empty($success))
+                                @include('notice.success')
+                            @endif
+                            @if (!empty($formErrors))
+                                @foreach($formErrors as $error)
+                                    @include('notice.error')
+                                @endforeach
+                            @endif
                         </div>
+                    @endif
+                    <div class="button-box">
+                        <button type="submit" class="btn btn-primary">Connect Quidkey</button>
                     </div>
 
-                    <div class="p-6 pt-0 border-t border-gray-200 dark:border-gray-700 md:border-t-0 md:border-l">
-                        <div class="flex items-center">
-                            <button type="submit" class="btn btn-primary">Connect Quidkey</button>
-                        </div>
-                    </div>
+                    <p class="text-center subtitle account-notice">
+                        Don’t have a Quidkey account? <a target="_blank" href="https://merchants.quidkey.com/signup">Sign up</a>
+                    </p>
                 </form>
             </div>
         </div>
     </div>
-    </body>
-</html>
-
 @endsection
 
-@section('scripts')
-    @parent
-
+@push('js')
     <script>
-        actions.TitleBar.create(app, { title: 'Welcome' });
+        $(document).ready(function() {
+            $(function () {
+                $('[data-toggle="tooltip"]').tooltip()
+            })
+        });
+        function toggleSecretVisibility() {
+            const input = document.getElementById('client_secret');
+            const eyeOpen = document.getElementById('eye-open');
+            const eyeClosed = document.getElementById('eye-closed');
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                eyeOpen.style.display = 'none';
+                eyeClosed.style.display = 'inline';
+            } else {
+                input.type = 'password';
+                eyeOpen.style.display = 'inline';
+                eyeClosed.style.display = 'none';
+            }
+        }
     </script>
-@endsection
+@endpush
