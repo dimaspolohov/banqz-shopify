@@ -197,12 +197,12 @@ return [
     |
     */
 
-    'api_scopes' => env('SHOPIFY_API_SCOPES', 'read_payment_gateways,write_payment_sessions,write_payment_gateways,read_payment_sessions'),
+    'api_scopes' => env('SHOPIFY_API_SCOPES', 'read_payment_gateways,write_payment_sessions,write_payment_gateways,read_payment_sessions,write_products,read_themes'),
 
     /*
     |--------------------------------------------------------------------------
     | Shopify API Grant Mode
-    |--------------------------------------------------------------------------
+
     |
     | This option is for the grant mode when authenticating.
     | Default is "OFFLINE", "PERUSER" is available as well.

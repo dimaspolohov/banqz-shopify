@@ -71,7 +71,7 @@ class IntegrationService extends ShopifyService
            );
 
         if ($result['errors']) {
-            throw new Exception($result['errors'][0]['message']);
+            throw new Exception(!empty($result['errors'][0]) ? $result['errors'][0]['message'] : $result['body']);
         }
     }
 
