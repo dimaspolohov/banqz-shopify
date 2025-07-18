@@ -6,6 +6,7 @@ use App\Http\Middleware\AuthPaymentsRequest;
 use App\Models\Payment;
 use Exception;
 use Osiset\BasicShopifyAPI\BasicShopifyAPI;
+use Osiset\BasicShopifyAPI\Middleware\AuthRequest;
 use Osiset\BasicShopifyAPI\Options;
 use Osiset\BasicShopifyAPI\Session;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -27,7 +28,15 @@ class ShopifyService
 
     public function api(): BasicShopifyAPI
     {
+
         return $this->api;
+    }
+
+    public function admin(): ShopifyService
+    {
+        $this->api->removeMiddleware('request:auth')
+                      ->addMiddleware(new AuthRequest($this->api), 'request:auth');
+        return $this;
     }
 
     public function payment(): ShopifyService

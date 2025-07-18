@@ -37,7 +37,6 @@ class ExpressController extends Controller
     {
     }
 
-
     public function payment(ExpressCreateRequest $request): JsonResponse
     {
         $input = $request->validated();
