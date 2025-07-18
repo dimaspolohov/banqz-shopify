@@ -36,12 +36,12 @@ class ExpressService extends ShopifyService
                 'customerId' => 'gid://shopify/Customer/' . $dto->customer->id,
             ],
             'billingAddress' => [
-                'address1' => $dto->billingAddress->address_line1,
-                'address2' => $dto->billingAddress->address_line2,
-                'city' => $dto->billingAddress->city,
-                'province' => $dto->billingAddress->state_province,
-                'country' => $dto->billingAddress->country,
-                'zip' => $dto->billingAddress->postal_code,
+                'address1' => $dto->billingAddress->address_line1 ?? '',
+                'address2' => $dto->billingAddress->address_line2 ?? '',
+                'city' => $dto->billingAddress->city ?? '',
+                'province' => $dto->billingAddress->state_province ?? '',
+                'country' => $dto->billingAddress->country ?? '',
+                'zip' => $dto->billingAddress->postal_code ?? '',
             ],
         ];
 

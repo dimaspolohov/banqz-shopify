@@ -75,13 +75,12 @@ class ExpressController extends Controller
                     id: !empty($input['customer']['id']) ? $input['customer']['id'] : ''
                 ),
                 billingAddress: new BillingAddressDto(
-                    address_line1: $input['customer']['address1'],
-                    city: $input['customer']['city'],
-                    state_province: $input['customer']['province'],
-                    country: $input['customer']['country'],
-                    postal_code: $input['customer']['zip'],
-                    address_line2: !empty($input['customer']['address2']) ?: '',
-
+                    address_line1: !empty($input['customer']['address1']) ? $input['customer']['address1'] : '',
+                    city: !empty($input['customer']['city']) ? $input['customer']['city'] : '',
+                    state_province: !empty($input['customer']['province']) ? $input['customer']['province'] : '',
+                    country: !empty($input['customer']['country']) ? $input['customer']['country'] : 'GB',
+                    postal_code: !empty($input['customer']['zip']) ? $input['customer']['zip'] : '',
+                    address_line2: !empty($input['customer']['address2']) ? $input['customer']['address2'] : '',
                 ),
                 test_transaction: config('quidkey.api.test'),
             );

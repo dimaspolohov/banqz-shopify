@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!window.quidkeyAuthorized) {
             const notice = document.createElement('p');
             notice.textContent = 'Pay with your bank at checkout';
+            notice.style = 'text-align: center;'
             targetForm.insertAdjacentElement('afterend', notice);
         } else {
             const button = document.createElement('button');

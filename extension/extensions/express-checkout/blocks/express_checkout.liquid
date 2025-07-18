@@ -1,18 +1,39 @@
 <script>
+window.quidkeyCustomer = {};
   {% if customer %}
-    window.quidkeyCustomer = {
-      id: "{{ customer.id }}",
-      email: "{{ customer.email | escape }}",
-      first_name: "{{ customer.first_name | escape }}",
-      last_name: "{{ customer.last_name | escape }}",
-      phone: "{{ customer.phone | escape }}",
-      address1: "{{ customer.default_address.address1 | escape }}",
-      address2: "{{ customer.default_address.address2 | escape }}",
-      city: "{{ customer.default_address.city | escape }}",
-      country: "{{ customer.default_address.country_code | escape }}",
-      zip: "{{ customer.default_address.zip | escape }}",
-      province: "{{ customer.default_address.province | escape }}",
-    };
+    {% if customer.id %}
+	  window.quidkeyCustomer.id = "{{ customer.id }}";
+	{% endif %}
+	{% if customer.email %}
+	  window.quidkeyCustomer.email = "{{ customer.email | escape }}";
+	{% endif %}
+	{% if customer.first_name %}
+	  window.quidkeyCustomer.first_name = "{{ customer.first_name | escape }}";
+	{% endif %}
+	{% if customer.last_name %}
+	  window.quidkeyCustomer.last_name = "{{ customer.last_name | escape }}";
+	{% endif %}
+	{% if customer.phone %}
+	  window.quidkeyCustomer.phone = "{{ customer.phone | escape }}";
+	{% endif %}
+	{% if customer.default_address.address1 %}
+	  window.quidkeyCustomer.address1 = "{{ customer.default_address.address1 | escape }}";
+	{% endif %}
+	{% if customer.default_address.address2 %}
+	  window.quidkeyCustomer.address2 = "{{ customer.default_address.address2 | escape }}";
+	{% endif %}
+	{% if customer.default_address.city %}
+	  window.quidkeyCustomer.city = "{{ customer.default_address.city | escape }}";
+	{% endif %}
+	{% if customer.default_address.country_code %}
+	  window.quidkeyCustomer.country = "{{ customer.default_address.country_code | escape }}";
+	{% endif %}
+	{% if customer.default_address.zip %}
+	  window.quidkeyCustomer.zip = "{{ customer.default_address.zip | escape }}";
+	{% endif %}
+	{% if customer.default_address.province %}
+	  window.quidkeyCustomer.province = "{{ customer.default_address.province | escape }}";
+	{% endif %}
     window.quidkeyAuthorized = true;
   {% else %}
     window.quidkeyAuthorized = false;
