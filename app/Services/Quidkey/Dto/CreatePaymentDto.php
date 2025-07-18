@@ -5,7 +5,7 @@ namespace App\Services\Quidkey\Dto;
 class CreatePaymentDto
 {
     public function __construct(
-        public int $amount,
+        public float $amount,
         public ?string $order_id = null,
         public ?string $gid = null,
         public ?CustomerDto $customer = null,

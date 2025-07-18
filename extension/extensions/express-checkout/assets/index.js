@@ -22,8 +22,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         customer: window.quidkeyCustomer,
-                        line_items,
-                        total_amount
+                        line_items
                     })
                 });
 
@@ -50,7 +49,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const price = getPrice();
             return {
                 line_items: [{ variant_id: variantId, quantity, price }],
-                total_amount: price
             };
         });
     }
