@@ -1,0 +1,31 @@
+<script>
+  {% if customer %}
+    window.quidkeyCustomer = {
+      id: "{{ customer.id }}",
+      email: "{{ customer.email | escape }}",
+      first_name: "{{ customer.first_name | escape }}",
+      last_name: "{{ customer.last_name | escape }}",
+      phone: "{{ customer.phone | escape }}",
+      address1: "{{ customer.default_address.address1 | escape }}",
+      address2: "{{ customer.default_address.address2 | escape }}",
+      city: "{{ customer.default_address.city | escape }}",
+      country: "{{ customer.default_address.country_code | escape }}",
+      zip: "{{ customer.default_address.zip | escape }}",
+      province: "{{ customer.default_address.province | escape }}",
+    };
+    window.quidkeyAuthorized = true;
+  {% else %}
+    window.quidkeyAuthorized = false;
+  {% endif %}
+</script>
+
+<script src="{{ 'index.js' | asset_url }}" defer></script>
+
+
+{% schema %}
+{
+  "name": "Quidkey Express Checkout",
+  "target": "head",
+  "settings": []
+}
+{% endschema %}

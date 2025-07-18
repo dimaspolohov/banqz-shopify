@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ExpressController;
 use App\Http\Controllers\WebhooksController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ShopifyController;
@@ -23,6 +24,10 @@ Route::controller(ShopifyController::class)->group(function () {
         Route::post('/payment/complete', 'complete')->name('shopify.complete');
     });
 });
+
+Route::post('/express', [ExpressController::class, 'payment'])
+    ->middleware(['verify.shopify.request'])
+    ->name('payment.express.success');
 
 Route::prefix('/webhooks')
      ->middleware(['auth.webhook'])

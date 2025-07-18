@@ -18,3 +18,8 @@ embedded = false
 [build]
 dev_store_url = "ipad-mini-test.myshopify.com"
 include_config_on_deploy = true
+
+[app_proxy]
+url = "https://checkout.quidkey.com/api/express"
+subpath = "quidkey-express"
+prefix = "apps"

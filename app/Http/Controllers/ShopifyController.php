@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ExpressCreateRequest;
 use App\Http\Requests\PaymentCompleteRequest;
 use App\Http\Requests\PaymentCreateRequest;
 use App\Http\Requests\RefundCompleteRequest;
@@ -18,12 +19,12 @@ use App\Services\Quidkey\Dto\CustomerDto;
 use App\Services\Quidkey\IntegrationService;
 use App\Services\Quidkey\PaymentService;
 use Exception;
+use Illuminate\Http\Request;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Http\JsonResponse;
@@ -149,6 +150,9 @@ class ShopifyController extends Controller
         $billingData = $input['customer']['billing_address'];
 
         $dto = new CreatePaymentDto(
+            amount: floatval($input['amount']),
+            order_id: $input['id'],
+            gid: $input['gid'],
             customer: new CustomerDto(
                 name:   !empty($billingData['given_name']) ?
                     $billingData['family_name'] . ' ' . $billingData['given_name'] :
@@ -165,11 +169,8 @@ class ShopifyController extends Controller
                 company_name: !empty($billingData['company']) ?: '',
                 address_line2: !empty($billingData['line2']) ?: '',
             ),
-            amount: floatval($input['amount']),
-            order_id: $input['id'],
             group: $input['group'],
             session_id: !empty($input['session_id']) ?: '',
-            gid: $input['gid'],
             currency: $input['currency'],
             locale: $input['customer']['locale'],
             test_transaction: (bool)$input['test'],

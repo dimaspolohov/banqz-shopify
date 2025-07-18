@@ -64,6 +64,7 @@ class Kernel extends HttpKernel
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'verify.shopify.custom' => \App\Http\Middleware\VerifyShopify::class,
+        'verify.shopify.request' => \App\Http\Middleware\VerifyRequestHmacSignature::class,
         'verify.quidkey.webhook' => \App\Http\Middleware\VerifyWebhookHmacSignature::class,
     ];
 }

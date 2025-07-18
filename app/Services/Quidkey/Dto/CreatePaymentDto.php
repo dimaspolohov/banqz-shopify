@@ -5,13 +5,13 @@ namespace App\Services\Quidkey\Dto;
 class CreatePaymentDto
 {
     public function __construct(
-        public CustomerDto $customer,
-        public BillingAddressDto $billingAddress,
         public int $amount,
-        public string $order_id,
-        public ?string $group,
-        public ?string $session_id,
-        public ?string $gid,
+        public ?string $order_id = null,
+        public ?string $gid = null,
+        public ?CustomerDto $customer = null,
+        public ?BillingAddressDto $billingAddress = null,
+        public ?string $group = null,
+        public ?string $session_id = null,
         public ?string $currency = 'GBP',
         public ?string $locale = 'en_GB',
         public ?string $platform = 'shopify',

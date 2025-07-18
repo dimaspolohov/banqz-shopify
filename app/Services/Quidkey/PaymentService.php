@@ -60,7 +60,7 @@ class PaymentService
     /**
      * @throws Exception
      */
-    public function create(CreatePaymentDto $dto, string $domain, string $cancelUrl): string
+    public function create(CreatePaymentDto $dto, string $domain, string $cancelUrl, bool $is_express = false): string
     {
         $shop = User::where('name', $domain)->first();
 
@@ -76,11 +76,15 @@ class PaymentService
                 'user_id' => $shop->id,
                 'status' => Payment::STATUS_PENDING,
                 'cancel_url' => $cancelUrl,
+                'is_express' => $is_express,
             ]
         );
 
-        $dto->success_url_redirect = route('payment.success', ['payment' => $payment->id]);
-        $dto->fail_url_redirect = route('payment.success', ['payment' => $payment->id]);
+        if($is_express){
+            $dto->success_url_redirect = route('payment.express.success', ['payment' => $payment->id]);
+            $dto->fail_url_redirect = route('payment.express.success', ['payment' => $payment->id]);
+        }
+
 
         $apiService = new ApiService($shop);
 

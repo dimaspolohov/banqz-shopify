@@ -21,6 +21,7 @@ class Payment extends Model
         'user_id',
         'payment_id',
         'status',
+        'is_express',
         'cancel_url',
     ];
 

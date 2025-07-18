@@ -8,6 +8,7 @@ class CustomerDto
         public string $name,
         public string $email,
         public ?string $phone_number,
+        public ?string $id = null,
     ) {
     }
 }

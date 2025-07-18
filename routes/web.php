@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ExpressController;
 use App\Http\Controllers\ShopifyController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -31,3 +32,4 @@ Route::match(
 
 Route::post('/store', [ShopifyController::class, 'store'])->name('shopify.store');
 Route::get('/payment/{payment}/success', [ShopifyController::class, 'success'])->name('payment.success');
+Route::get('/payment/express/{payment}/success', [ExpressController::class, 'success'])->name('payment.express.success');
