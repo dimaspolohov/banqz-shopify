@@ -3,10 +3,74 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!targetForm) return;
 
         if (!window.quidkeyAuthorized) {
-            const notice = document.createElement('p');
-            notice.textContent = 'Pay with your bank at checkout';
-            notice.style = 'text-align: center;'
-            targetForm.insertAdjacentElement('afterend', notice);
+            const icons = getBankIconsByCountry(window.quidkeyCountry);
+
+            if (icons.length) {
+                const notice = document.createElement('div');
+                notice.style = `
+            text-align: left;
+            display: flex;
+            font-size: 16px;
+            margin-top: 10px;
+            justify-content: space-between;
+            align-items: center;
+        `;
+
+                notice.innerHTML = `
+            <span style="display:flex;align-items:center;gap:6px">
+                Pay with your bank
+                <span style="position:relative;display:flex">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                         viewBox="0 0 24 24" fill="gray" style="cursor:help">
+                        <circle cx="12" cy="12" r="10" fill="#ffffff" stroke="gray"/>
+                        <text x="12" y="17" text-anchor="middle" font-size="14"
+                              font-family="Arial" font-weight="bold" fill="gray">i</text>
+                    </svg>
+                    <span class="tooltip-text" style="
+                        visibility:hidden;
+                        opacity:0;
+                        transition:opacity .3s;
+                        position:absolute;
+                        bottom:125%;
+                        left:50%;
+                        transform:translateX(-50%);
+                        background:#000;
+                        color:#fff;
+                        padding:8px 10px;
+                        border-radius:6px;
+                        width:220px;
+                        font-size:13px;
+                        line-height:1.3;
+                        text-align:left;
+                        box-shadow:0 2px 6px rgba(0,0,0,0.3);
+                        pointer-events:none;
+                        z-index:1000;
+                    ">
+                        Fast and secure payment directly through your online bank. No card needed.
+                    </span>
+                </span>
+            </span>
+            <span style="display:flex;align-items:center">
+                ${icons.map((src, i) =>
+                    `<img src="${src}" style="height:24px;margin-left:${i===0?'0':'-5px'};">`
+                ).join('')}
+            </span>
+        `;
+
+                targetForm.insertAdjacentElement('afterend', notice);
+
+                const tooltipWrapper = notice.querySelector('.tooltip-text').parentElement;
+                const tooltipText = tooltipWrapper.querySelector('.tooltip-text');
+
+                tooltipWrapper.addEventListener('mouseenter', () => {
+                    tooltipText.style.visibility = 'visible';
+                    tooltipText.style.opacity = '1';
+                });
+                tooltipWrapper.addEventListener('mouseleave', () => {
+                    tooltipText.style.visibility = 'hidden';
+                    tooltipText.style.opacity = '0';
+                });
+            }
         } else {
             const button = document.createElement('button');
             button.textContent = 'Pay with your bank';
@@ -81,5 +145,28 @@ document.addEventListener('DOMContentLoaded', () => {
             } catch (e) {}
         }
         return null;
+    }
+
+    function getBankIconsByCountry(countryCode) {
+        if (countryCode === 'GB') {
+            return [
+                window.quidkeyIcons.barclays,
+                window.quidkeyIcons.santander,
+                window.quidkeyIcons.lloyds
+            ];
+        }
+
+        // SEPA EUR countries
+        const sepaCountries = ['AT','DE','EE','ES','FI','FR','IE','IT','LT','NL','PT'];
+        if (sepaCountries.includes(countryCode)) {
+            return [
+                window.quidkeyIcons.deutsche,
+                window.quidkeyIcons.ing,
+                window.quidkeyIcons.n26,
+                window.quidkeyIcons.santander
+            ];
+        }
+
+        return [];
     }
 });

@@ -40,6 +40,17 @@ window.quidkeyCustomer = {};
   {% endif %}
 </script>
 
+<script>
+  window.quidkeyCountry = "{{ localization.country.iso_code }}";
+  window.quidkeyIcons = {
+    barclays: "{{ 'barclays.svg' | asset_url }}",
+    santander: "{{ 'santander.svg' | asset_url }}",
+    lloyds: "{{ 'lloyds.svg' | asset_url }}",
+    deutsche: "{{ 'deutsche.svg' | asset_url }}",
+    ing: "{{ 'ing.svg' | asset_url }}",
+    n26: "{{ 'n26.svg' | asset_url }}"
+  };
+</script>
 <script src="{{ 'index.js' | asset_url }}" defer></script>
 
 
