@@ -16,7 +16,7 @@ refund_session_url = "https://checkout.quidkey.com/api/refund"
 supports_oversell_protection = false
 # List of ISO 3166 (alpha-2) country codes your app is available for installation by merchants. Learn more:
 # https://www.iso.org/iso-3166-country-codes.html
-supported_countries = ["GB"]
+supported_countries = ["GB", "US", "AU", "DK", "AT", "DE", "EE", "ES", "FI", "FR", "IE", "IT", "LT", "NL", "PT"]
 
 
 supported_payment_methods = ["barclays", "santander", "lloyds", "hsbc", "revolut", "natwest", "monzo", "monzo", "wise", "bnp", "deutschebank", "abn", "n26", "sparkasse", "volksbank", "ing_homepay"]
