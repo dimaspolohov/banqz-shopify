@@ -8,54 +8,54 @@ document.addEventListener('DOMContentLoaded', () => {
             if (icons.length) {
                 const notice = document.createElement('div');
                 notice.style = `
-            text-align: left;
-            display: flex;
-            font-size: 16px;
-            margin-top: 10px;
-            justify-content: space-between;
-            align-items: center;
-        `;
+                    text-align: left;
+                    display: flex;
+                    font-size: 16px;
+                    margin-top: 10px;
+                    justify-content: space-between;
+                    align-items: center;
+                `;
 
                 notice.innerHTML = `
-            <span style="display:flex;align-items:center;gap:6px">
-                Pay with your bank
-                <span style="position:relative;display:flex">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
-                         viewBox="0 0 24 24" fill="gray" style="cursor:help">
-                        <circle cx="12" cy="12" r="10" fill="#ffffff" stroke="gray"/>
-                        <text x="12" y="17" text-anchor="middle" font-size="14"
-                              font-family="Arial" font-weight="bold" fill="gray">i</text>
-                    </svg>
-                    <span class="tooltip-text" style="
-                        visibility:hidden;
-                        opacity:0;
-                        transition:opacity .3s;
-                        position:absolute;
-                        bottom:125%;
-                        left:50%;
-                        transform:translateX(-50%);
-                        background:#000;
-                        color:#fff;
-                        padding:8px 10px;
-                        border-radius:6px;
-                        width:220px;
-                        font-size:13px;
-                        line-height:1.3;
-                        text-align:left;
-                        box-shadow:0 2px 6px rgba(0,0,0,0.3);
-                        pointer-events:none;
-                        z-index:1000;
-                    ">
-                        Fast and secure payment directly through your online bank. No card needed.
+                    <span style="display:flex;align-items:center;gap:6px">
+                        Pay with your bank
+                        <span style="position:relative;display:flex">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                 viewBox="0 0 24 24" fill="gray" style="cursor:help">
+                                <circle cx="12" cy="12" r="10" fill="#ffffff" stroke="gray"/>
+                                <text x="12" y="17" text-anchor="middle" font-size="14"
+                                      font-family="Arial" font-weight="bold" fill="gray">i</text>
+                            </svg>
+                            <span class="tooltip-text" style="
+                                visibility:hidden;
+                                opacity:0;
+                                transition:opacity .3s;
+                                position:absolute;
+                                bottom:125%;
+                                left:50%;
+                                transform:translateX(-50%);
+                                background:#000;
+                                color:#fff;
+                                padding:8px 10px;
+                                border-radius:6px;
+                                width:220px;
+                                font-size:13px;
+                                line-height:1.3;
+                                text-align:left;
+                                box-shadow:0 2px 6px rgba(0,0,0,0.3);
+                                pointer-events:none;
+                                z-index:1000;
+                            ">
+                                Fast and secure payment directly through your online bank. No card needed.
+                            </span>
+                        </span>
                     </span>
-                </span>
-            </span>
-            <span style="display:flex;align-items:center">
-                ${icons.map((src, i) =>
-                    `<img src="${src}" style="height:24px;margin-left:${i===0?'0':'-5px'};">`
-                ).join('')}
-            </span>
-        `;
+                    <span style="display:flex;align-items:center">
+                        ${icons.map((src, i) =>
+                            `<img src="${src}" style="height:24px;margin-left:${i===0?'0':'-5px'};">`
+                        ).join('')}
+                    </span>
+                `;
 
                 targetForm.insertAdjacentElement('afterend', notice);
 
@@ -72,34 +72,64 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             }
         } else {
-            const button = document.createElement('button');
-            button.textContent = 'Pay with your bank';
-            button.className = 'shopify-accelerated-checkout-cart';
-            button.style = 'margin-top: 10px; padding: 15px; width: 100%; color: #fff; background-color: #007bff; border-radius: 100px; cursor: pointer; font-size: 16px; border: 0';
+            let expressCheckoutData = null;
+            const skeleton = document.createElement('div');
+            skeleton.style = 'margin-top: 10px; width: 100%; height: 57px; background: #eee; border-radius: 4px; animation: pulse 1.5s infinite; display: block;';
+            skeleton.className = 'quidkey-skeleton';
+            targetForm.insertAdjacentElement('afterend', skeleton);
 
-            button.onclick = async (e) => {
-                e.preventDefault();
-
-                const { line_items, total_amount } = await getItems();
-
-                const response = await fetch(`/apps/quidkey-express`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        customer: window.quidkeyCustomer,
-                        line_items
-                    })
-                });
-
-                const data = await response.json();
-                if (data.redirectUrl) {
-                    window.location.href = data.redirectUrl;
-                } else {
-                    alert('Error starting Express Checkout');
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes pulse {
+                    0% { opacity: 1; }
+                    50% { opacity: 0.5; }
+                    100% { opacity: 1; }
                 }
-            };
+            `;
+            document.head.appendChild(style);
 
-            targetForm.insertAdjacentElement('afterend', button);
+            (async () => {
+                try {
+                    const { line_items } = await getCartItems(); // Создай функцию getCartItems()
+                    const response = await fetch(`/apps/quidkey-express`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            customer: window.quidkeyCustomer,
+                            line_items
+                        })
+                    });
+
+                    expressCheckoutData = await response.json();
+
+                    skeleton.remove();
+
+                    const button = document.createElement('button');
+                    button.textContent = 'Pay with ING';
+                    button.className = 'shopify-accelerated-checkout-cart';
+                    button.style = 'margin-top: 10px; padding: 14px; width: 100%; color: #fff; background-color: #000000; cursor: pointer; font-size: 14px; border: 0';
+
+                    button.innerHTML = `
+                        <div style="display:flex;align-items:center;justify-content: center;gap: 7px;">
+                            <span>Pay with ING</span>
+                            <img src="${window.quidkeyIcons.ing}">
+                        </div>
+                    `;
+
+                    targetForm.insertAdjacentElement('afterend', button);
+
+                    button.onclick = async (e) => {
+                        e.preventDefault();
+                        if (expressCheckoutData?.redirectUrl) {
+                            window.location.href = expressCheckoutData.redirectUrl;
+                        } else {
+                            alert('Error starting Express Checkout');
+                        }
+                    };
+                } catch (e) {
+                    console.error('Failed to prefetch express checkout data', e);
+                }
+            })();
         }
     }
 
@@ -145,6 +175,28 @@ document.addEventListener('DOMContentLoaded', () => {
             } catch (e) {}
         }
         return null;
+    }
+
+    async function getCartItems() {
+        if (window.location.pathname.includes('/cart')) {
+            const cart = await fetch('/cart.js').then(res => res.json());
+            return {
+                line_items: cart.items.map(item => ({
+                    variant_id: item.variant_id.toString(),
+                    quantity: item.quantity,
+                    price: item.price / 100
+                }))
+            };
+        } else {
+            const quantityInput = document.querySelector('input[name*="quantity"]');
+            const formData = new FormData(productForm);
+            const variantId = formData.get('id');
+            const quantity = quantityInput ? parseInt(quantityInput.value, 10) : 1;
+            const price = getPrice();
+            return {
+                line_items: [{ variant_id: variantId, quantity, price }]
+            };
+        }
     }
 
     function getBankIconsByCountry(countryCode) {
