@@ -72,7 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             }
         } else {
-            let expressCheckoutData = null;
+            let predictedBank = null;
             const skeleton = document.createElement('div');
             skeleton.style = 'margin-top: 10px; width: 100%; height: 57px; background: #eee; border-radius: 4px; animation: pulse 1.5s infinite; display: block;';
             skeleton.className = 'quidkey-skeleton';
@@ -85,45 +85,89 @@ document.addEventListener('DOMContentLoaded', () => {
                     50% { opacity: 0.5; }
                     100% { opacity: 1; }
                 }
+                
+                @keyframes spin {
+                    100% { transform: rotate(360deg); }
+                }
             `;
             document.head.appendChild(style);
 
             (async () => {
                 try {
-                    const { line_items } = await getCartItems(); // Создай функцию getCartItems()
                     const response = await fetch(`/apps/quidkey-express`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
                             customer: window.quidkeyCustomer,
-                            line_items
                         })
                     });
 
-                    expressCheckoutData = await response.json();
+                    predictedBank = await response.json();
 
                     skeleton.remove();
 
                     const button = document.createElement('button');
-                    button.textContent = 'Pay with ING';
                     button.className = 'shopify-accelerated-checkout-cart';
                     button.style = 'margin-top: 10px; padding: 14px; width: 100%; color: #fff; background-color: #000000; cursor: pointer; font-size: 14px; border: 0';
 
-                    button.innerHTML = `
-                        <div style="display:flex;align-items:center;justify-content: center;gap: 7px;">
-                            <span>Pay with ING</span>
-                            <img src="${window.quidkeyIcons.ing}">
-                        </div>
-                    `;
+                    if(predictedBank.displayName){
+                        button.innerHTML = `
+                            <div style="display:flex;align-items:center;justify-content: center;gap: 7px;">
+                                <span>Pay with ${predictedBank.displayName}</span>
+                                <img src="${predictedBank.logoUrl}" style="height:24px;">
+                            </div>
+                        `;
+                    }else {
+                        button.innerHTML = `
+                            <div style="display:flex;align-items:center;justify-content: center;gap: 7px;">
+                                <span>Express Checkout</span>
+                            </div>
+                        `;
+                    }
 
                     targetForm.insertAdjacentElement('afterend', button);
 
                     button.onclick = async (e) => {
                         e.preventDefault();
-                        if (expressCheckoutData?.redirectUrl) {
-                            window.location.href = expressCheckoutData.redirectUrl;
-                        } else {
-                            alert('Error starting Express Checkout');
+
+                        // Запоминаем исходное содержимое
+                        const originalHTML = button.innerHTML;
+                        button.disabled = true;
+                        button.innerHTML = `
+                            <div style="display:flex;align-items:center;justify-content:center;gap:7px;">
+                                <svg style="animation:spin 1s linear infinite;" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="white" viewBox="0 0 24 24">
+                                    <circle cx="12" cy="12" r="10" stroke="white" stroke-width="4" fill="none" opacity="0.25"/>
+                                    <path d="M22 12a10 10 0 0 1-10 10" stroke="white" stroke-width="4" fill="none"/>
+                                </svg>
+                                <span>Processing...</span>
+                            </div>
+                        `;
+
+                        try {
+                            const { line_items } = await getCartItems();
+                            const response = await fetch(`/apps/quidkey-express`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    predictedBank: predictedBank.id,
+                                    customer: window.quidkeyCustomer,
+                                    line_items
+                                })
+                            });
+
+                            let expressCheckoutData = await response.json();
+
+                            if (expressCheckoutData?.redirectUrl) {
+                                window.location.href = expressCheckoutData.redirectUrl;
+                            } else {
+                                alert('Error starting Express Checkout');
+                                button.disabled = false;
+                                button.innerHTML = originalHTML;
+                            }
+                        } catch (error) {
+                            console.error(error);
+                            button.disabled = false;
+                            button.innerHTML = originalHTML;
                         }
                     };
                 } catch (e) {

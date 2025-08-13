@@ -16,6 +16,7 @@ use App\Services\Quidkey\Dto\CompletePaymentDto;
 use App\Services\Quidkey\Dto\CreatePaymentDto;
 use App\Services\Quidkey\Dto\CreateRefundDto;
 use App\Services\Quidkey\Dto\CustomerDto;
+use App\Services\Quidkey\Dto\PredictBankDto;
 use App\Services\Quidkey\ExpressService;
 use App\Services\Quidkey\IntegrationService;
 use App\Services\Quidkey\PaymentService;
@@ -44,65 +45,82 @@ class ExpressController extends Controller
         $shopDomain = $request->header('x-forwarded-host');
         $store = User::where('name', $shopDomain)->first();
 
-        $formattedItems = collect($input['line_items'])->map(function ($item) {
-            return [
-                'variantId' => "gid://shopify/ProductVariant/" . $item['variant_id'],
-                'quantity'   => $item['quantity'],
-            ];
-        })->toArray();
+        $firstName = !empty($input['customer']['first_name']) ? $input['customer']['first_name'] : '';
+        $lastName = !empty($input['customer']['last_name']) ? $input['customer']['last_name'] : '';
 
-        $amount = 0;
+        if(!empty($input['line_items'])){
+            $formattedItems = collect($input['line_items'])->map(function ($item) {
+                return [
+                    'variantId' => "gid://shopify/ProductVariant/" . $item['variant_id'],
+                    'quantity'   => $item['quantity'],
+                ];
+            })->toArray();
 
-        foreach ($input['line_items'] as $item){
-            if (!isset($item['variant_id']) || !isset($item['quantity'])) {
-                return response()->json(['error' => 'Invalid line item data'], 400);
+            $amount = 0;
+
+            foreach ($input['line_items'] as $item){
+                if (!isset($item['variant_id']) || !isset($item['quantity'])) {
+                    return response()->json(['error' => 'Invalid line item data'], 400);
+                }
+                $amount += floatval($item['price']) * $item['quantity'];
             }
-            $amount += floatval($item['price']) * $item['quantity'];
-        }
 
-        try {
-            $firstName = !empty($input['customer']['first_name']) ? $input['customer']['first_name'] : '';
-            $lastName = !empty($input['customer']['last_name']) ? $input['customer']['last_name'] : '';
+            try {
+                $dto = new CreatePaymentDto(
+                    amount: $amount,
+                    selected_bank_id: !empty($input['predictedBank']) ? $input['predictedBank'] : '',
+                    customer: new CustomerDto(
+                        name: !empty($firstName) && !empty($lastName) ?
+                            $lastName . ' ' . $firstName :
+                            $lastName,
+                        email: !empty($input['customer']['email']) ? $input['customer']['email'] : '',
+                        phone_number: !empty($input['customer']['phone_number']) ? $input['customer']['phone_number'] : '',
+                        id: !empty($input['customer']['id']) ? $input['customer']['id'] : ''
+                    ),
+                    billingAddress: new BillingAddressDto(
+                        address_line1: !empty($input['customer']['address1']) ? $input['customer']['address1'] : '',
+                        city: !empty($input['customer']['city']) ? $input['customer']['city'] : '',
+                        state_province: !empty($input['customer']['province']) ? $input['customer']['province'] : '',
+                        country: !empty($input['customer']['country']) ? $input['customer']['country'] : 'GB',
+                        postal_code: !empty($input['customer']['zip']) ? $input['customer']['zip'] : '',
+                        address_line2: !empty($input['customer']['address2']) ? $input['customer']['address2'] : '',
+                    ),
+                    test_transaction: config('quidkey.api.test'),
+                );
+                $order = $this->shopifyService->draftOrder($formattedItems, $dto, $store);
 
-            $dto = new CreatePaymentDto(
-                amount: $amount,
-                customer: new CustomerDto(
-                    name: !empty($firstName) && !empty($lastName) ?
-                        $lastName . ' ' . $firstName :
-                        $lastName,
-                    email: !empty($input['customer']['email']) ? $input['customer']['email'] : '',
-                    phone_number: !empty($input['customer']['phone_number']) ? $input['customer']['phone_number'] : '',
-                    id: !empty($input['customer']['id']) ? $input['customer']['id'] : ''
-                ),
-                billingAddress: new BillingAddressDto(
-                    address_line1: !empty($input['customer']['address1']) ? $input['customer']['address1'] : '',
-                    city: !empty($input['customer']['city']) ? $input['customer']['city'] : '',
-                    state_province: !empty($input['customer']['province']) ? $input['customer']['province'] : '',
-                    country: !empty($input['customer']['country']) ? $input['customer']['country'] : 'GB',
-                    postal_code: !empty($input['customer']['zip']) ? $input['customer']['zip'] : '',
-                    address_line2: !empty($input['customer']['address2']) ? $input['customer']['address2'] : '',
-                ),
-                test_transaction: config('quidkey.api.test'),
+                $dto->order_id = $order['id'];
+                $dto->gid = $order['id'];
+
+                unset($dto->customer->id);
+
+                $paymentUrl = $this->paymentService
+                    ->create($dto, $shopDomain, $order['invoiceUrl']);
+            }catch (Exception $exception){
+                Log::error('Unable to create express order, error received - ' . $exception->getMessage());
+                return response()->json(['error' => 'Unable to create express order, error received - ' . $exception->getMessage()], 404);
+            }
+
+            return response()->json([
+                'redirectUrl' => $paymentUrl,
+            ]);
+        }else{
+            $dto = new PredictBankDto(
+                customer_country: !empty($input['customer']['country']) ? $input['customer']['country'] : 'GB',
+                phone_number: !empty($input['customer']['phone_number']) ? $input['customer']['phone_number'] : '',
+                email: !empty($input['customer']['email']) ? $input['customer']['email'] : ''
             );
 
+            try {
+                $banks = $this->paymentService->predict($dto, $shopDomain);
 
-            $order = $this->shopifyService->draftOrder($formattedItems, $dto, $store);
+                return response()->json($banks[0]);
+            }catch (Exception $exception){
+                Log::error('Unable to predict bank, error received - ' . $exception->getMessage());
+                return response()->json(['error' => 'Unable to predict bank, error received - ' . $exception->getMessage()], 404);
+            }
 
-            $dto->order_id = $order['id'];
-            $dto->gid = $order['id'];
-
-            unset($dto->customer->id);
-
-            $paymentUrl = $this->paymentService
-                ->create($dto, $shopDomain, $order['invoiceUrl']);
-        }catch (Exception $exception){
-            Log::error('Unable to create express order, error received - ' . $exception->getMessage());
-            return response()->json(['error' => 'Unable to create express order, error received - ' . $exception->getMessage()], 404);
         }
-
-        return response()->json([
-            'redirectUrl' => $paymentUrl,
-        ]);
     }
 
     public function success(Payment $payment): RedirectResponse|Redirector

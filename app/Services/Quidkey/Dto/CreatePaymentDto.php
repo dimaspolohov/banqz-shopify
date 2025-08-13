@@ -6,6 +6,7 @@ class CreatePaymentDto
 {
     public function __construct(
         public float $amount,
+        public ?string $selected_bank_id = null,
         public ?string $order_id = null,
         public ?string $gid = null,
         public ?CustomerDto $customer = null,

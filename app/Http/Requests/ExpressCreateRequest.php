@@ -13,6 +13,7 @@ class ExpressCreateRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'predictedBank' => 'string',
             'customer' => 'required|array',
             'customer.id' => 'required|string',
             'customer.email' => 'required_without:customer.phone|email',
@@ -26,10 +27,10 @@ class ExpressCreateRequest extends FormRequest
             'customer.zip' => 'string',
             'customer.province' => 'string',
 
-            'line_items' => 'required|array|min:1',
-            'line_items.*.variant_id' => 'required|string',
-            'line_items.*.quantity' => 'required|integer|min:1',
-            'line_items.*.price' => 'required|numeric|min:1',
+            'line_items' => 'array|min:1',
+            'line_items.*.variant_id' => 'string',
+            'line_items.*.quantity' => 'integer|min:1',
+            'line_items.*.price' => 'numeric|min:1',
         ];
     }
 

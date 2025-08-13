@@ -8,6 +8,7 @@ use App\Services\Quidkey\Dto\CompletePaymentDto;
 use App\Services\Quidkey\Dto\CompleteRefundDto;
 use App\Services\Quidkey\Dto\CreatePaymentDto;
 use App\Services\Quidkey\Dto\CreateRefundDto;
+use App\Services\Quidkey\Dto\PredictBankDto;
 use Exception;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Facades\Http;
@@ -55,6 +56,37 @@ class PaymentService
                 'cancel_url' => '',
             ]
         );
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function predict(PredictBankDto $dto, string $domain): array
+    {
+        $shop = User::where('name', $domain)->first();
+
+        if (!$shop) {
+            throw new Exception("Shop not found");
+        }
+
+        $apiService = new ApiService($shop);
+
+        $response = Http::withHeaders($apiService->getHeaders())
+                        ->post($apiService->getApiUrl() . '/bank-predictions', $dto->toArray());
+
+        if (!$response['success']) {
+            Log::error(print_r($dto->toArray(), true));
+            Log::error(print_r($response->json(), true));
+            throw new Exception("Failed to create payment.");
+        }
+
+        if (empty($response['data']['banks'])){
+            Log::error(print_r($dto->toArray(), true));
+            Log::error(print_r($response->json(), true));
+            throw new Exception("Banks not found.");
+        }
+
+        return $response['data']['banks'];
     }
 
     /**
