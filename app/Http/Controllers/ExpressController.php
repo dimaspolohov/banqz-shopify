@@ -41,6 +41,7 @@ class ExpressController extends Controller
     public function payment(ExpressCreateRequest $request): JsonResponse
     {
         $input = $request->validated();
+        Log::info('Express Payment request received: ' . print_r($input, true));
 
         $shopDomain = $request->header('x-forwarded-host');
         $store = User::where('name', $shopDomain)->first();
@@ -95,7 +96,7 @@ class ExpressController extends Controller
                 unset($dto->customer->id);
 
                 $paymentUrl = $this->paymentService
-                    ->create($dto, $shopDomain, $order['invoiceUrl']);
+                    ->create($dto, $shopDomain, $order['invoiceUrl'], true);
             }catch (Exception $exception){
                 Log::error('Unable to create express order, error received - ' . $exception->getMessage());
                 return response()->json(['error' => 'Unable to create express order, error received - ' . $exception->getMessage()], 404);

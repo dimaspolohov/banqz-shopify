@@ -107,6 +107,10 @@ class ShopifyController extends Controller
             $store = User::where('name', $shop->toNative())->first();
         }
 
+        if(empty($store)){
+            return view('welcome', ['store' => $store, 'formErrors' => [['message' => 'Store not found. Please re-install the app.']]]);
+        }
+
         if(!empty($request->client_id)){
             $store->client_id = $request->client_id;
         }

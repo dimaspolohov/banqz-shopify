@@ -7,7 +7,7 @@ name = "Dev Quidkey Checkout"
 handle = "dev-quidkey-checkout"
 
 [webhooks]
-api_version = "2024-10"
+api_version = "2025-04"
 
 [auth]
 redirect_urls = [ "https://checkout-dev.quidkey.com/authenticate" ]

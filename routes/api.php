@@ -27,7 +27,7 @@ Route::controller(ShopifyController::class)->group(function () {
 
 Route::post('/express', [ExpressController::class, 'payment'])
     ->middleware(['verify.shopify.request'])
-    ->name('payment.express.success');
+    ->name('payment.express');
 
 Route::prefix('/webhooks')
      ->middleware(['auth.webhook'])
