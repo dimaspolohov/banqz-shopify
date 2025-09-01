@@ -115,10 +115,15 @@ class PaymentService
         if($is_express){
             $dto->success_url_redirect = route('payment.express.success', ['payment' => $payment->id]);
             $dto->fail_url_redirect = route('payment.express.success', ['payment' => $payment->id]);
+        }else{
+            $dto->success_url_redirect = route('payment.success', ['payment' => $payment->id]);
+            $dto->fail_url_redirect = route('payment.success', ['payment' => $payment->id]);
         }
 
 
         $apiService = new ApiService($shop);
+
+        Log::info('Quidkey request: ' . print_r($dto->toArray(), true));
 
         $response = Http::withHeaders($apiService->getHeaders())
             ->post($apiService->getApiUrl() . '/payment-requests', $dto->toArray());
