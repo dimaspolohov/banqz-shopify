@@ -181,6 +181,7 @@ class ShopifyController extends Controller
         );
 
         try {
+            unset($dto->customer->id);
             $paymentUrl = $this->paymentService
                 ->create($dto, $request->header('Shopify-Shop-Domain'), $input['payment_method']['data']['cancel_url']);
 

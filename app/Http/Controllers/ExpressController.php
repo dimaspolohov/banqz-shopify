@@ -94,7 +94,7 @@ class ExpressController extends Controller
                 $dto->gid = $order['id'];
 
                 unset($dto->customer->id);
-
+                Log::info('Express Payment order: ' . print_r($order, true));
                 $paymentUrl = $this->paymentService
                     ->create($dto, $shopDomain, $order['invoiceUrl'], true);
             }catch (Exception $exception){
@@ -128,7 +128,6 @@ class ExpressController extends Controller
     {
         try {
             if ($payment->status != Payment::STATUS_COMPLETED) {
-                $this->shopifyService->failed($payment);
                 return redirect($payment->cancel_url);
             }
 
@@ -137,7 +136,6 @@ class ExpressController extends Controller
                 return redirect($redirectUrl);
             }
 
-            $this->shopifyService->failed($payment);
             return redirect($payment->cancel_url);
         } catch (Exception $exception) {
             Log::error('Success payment error - ' . $exception->getMessage());
