@@ -9,7 +9,7 @@ type = "payments_extension"
 
 
 merchant_label = "Quidkey Checkout"
-# Use https://checkout.quidkey.com/ for production, https://shopify-vm6.one-pix.dev/ for development
+# Use https://checkout.quidkey.com/ for production, https://shopify-vm6.one-pix.dev/ for OnePix development, https://checkout-dev.quidkey.com/ for Quidkey development
 payment_session_url = "https://shopify-vm6.one-pix.dev/api/payment"
 capture_session_url = "https://shopify-vm6.one-pix.dev/api/payment"
 void_session_url = "https://shopify-vm6.one-pix.dev/api/payment"
