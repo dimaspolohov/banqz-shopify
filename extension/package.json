@@ -8,7 +8,16 @@
     "dev": "shopify app dev",
     "info": "shopify app info",
     "generate": "shopify app generate",
-    "deploy": "shopify app deploy"
+    "deploy": "shopify app deploy",
+    "ext:switch:dev": "powershell -NoProfile -Command \"Copy-Item -LiteralPath 'extensions/quidkey-checkout/shopify.extension.dev.toml' -Destination 'extensions/quidkey-checkout/shopify.extension.toml' -Force\"",
+    "ext:switch:onepix": "powershell -NoProfile -Command \"Copy-Item -LiteralPath 'extensions/quidkey-checkout/shopify.extension.onepix.toml' -Destination 'extensions/quidkey-checkout/shopify.extension.toml' -Force\"",
+    "ext:switch:prod": "powershell -NoProfile -Command \"Copy-Item -LiteralPath 'extensions/quidkey-checkout/shopify.extension.prod.toml' -Destination 'extensions/quidkey-checkout/shopify.extension.toml' -Force\"",
+    "dev:dev": "npm run ext:switch:dev && shopify app dev --config shopify.app.dev.toml",
+    "dev:onepix": "npm run ext:switch:onepix && shopify app dev --config shopify.app.onepix.toml",
+    "dev:prod": "npm run ext:switch:prod && shopify app dev --config shopify.app.toml",
+    "deploy:dev": "npm run ext:switch:dev && shopify app deploy --config shopify.app.dev.toml",
+    "deploy:prod": "npm run ext:switch:prod && shopify app deploy --config shopify.app.toml",
+    "deploy:onepix": "npm run ext:switch:onepix && shopify app deploy --config shopify.app.onepix.toml"
   },
   "dependencies": {
     "@shopify/cli": "3.72.2"
