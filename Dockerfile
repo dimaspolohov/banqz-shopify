@@ -54,8 +54,7 @@ RUN chown -R www-data:www-data .
 RUN rm -frv index.nginx-debian.html
 
 # Laravel configuration
-RUN php artisan key:generate --ansi && \
-    php artisan migrate --force
+RUN php artisan key:generate --ansi
 
 # RUN php artisan key:generate && \
 # php artisan storage:link && \
