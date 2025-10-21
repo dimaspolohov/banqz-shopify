@@ -1,3 +1,6 @@
 name = "Quidkey Express Checkout"
+
+uid = "81375061-b715-10f1-0de0-25e8c91bdcba647f185c"
+
 type = "theme"
 handle = "quidkey-express-checkout"

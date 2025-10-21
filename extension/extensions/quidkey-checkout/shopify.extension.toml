@@ -5,6 +5,9 @@ api_version = "2025-04"
 [[extensions]]
 name = "Quidkey Checkout"
 handle = "quidkey-checkout"
+
+uid = "e5184436-26b9-8a64-6c90-a7ac968dbacc2269cc09"
+
 type = "payments_extension"
 
 

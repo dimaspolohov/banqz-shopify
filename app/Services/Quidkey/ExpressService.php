@@ -32,9 +32,6 @@ class ExpressService extends ShopifyService
             'useCustomerDefaultAddress' => false,
             'email' => $dto->customer->email,
             'phone' => $dto->customer->phone_number,
-            'purchasingEntity' => [
-                'customerId' => 'gid://shopify/Customer/' . $dto->customer->id,
-            ],
             'billingAddress' => [
                 'address1' => $dto->billingAddress->address_line1 ?? '',
                 'address2' => $dto->billingAddress->address_line2 ?? '',
@@ -55,8 +52,13 @@ class ExpressService extends ShopifyService
             ['input' => $input]
         );
 
+
         if ($result['errors']) {
             throw new Exception($result['errors'][0]['message']);
+        }
+
+        if(!empty($result['body']->container['data']['draftOrderCreate']['userErrors'])){
+            throw new Exception($result['body']->container['data']['draftOrderCreate']['userErrors'][0]['message']);
         }
 
         if(empty($result['body']->container['data']['draftOrderCreate']['draftOrder'])){
@@ -76,7 +78,7 @@ class ExpressService extends ShopifyService
             'mutation draftOrderComplete($id: ID!) {
             draftOrderComplete(id: $id) {
                 userErrors { field message }
-                draftOrder { id order { id statusPageUrl } }
+                draftOrder { id }
             }
         }',
             ['id' => $payment->payment_id]

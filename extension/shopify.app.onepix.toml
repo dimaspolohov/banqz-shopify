@@ -17,7 +17,6 @@ embedded = false
 
 [build]
 dev_store_url = "qk-checkout.myshopify.com"
-include_config_on_deploy = true
 
 [app_proxy]
 url = "https://shopify-vm6.one-pix.dev/api/express"
