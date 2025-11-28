@@ -3,7 +3,7 @@
 client_id = "a39a397ff610fd55b32d0de4945d65cb"
 application_url = "https://shopify-vm6.one-pix.dev/"
 embedded = false
-name = "OnePix Quidkey Checkout"
+name = "OnePix Pay By Bank Checkout"
 handle = "onepix-quidkey-checkout"
 
 [webhooks]

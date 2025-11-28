@@ -152,18 +152,18 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!targetForm) return;
 
         const icons = getBankIconsByCountry(window.quidkeyCountry);
-        
+
         // Always show the button
         const button = document.createElement('button');
         button.className = 'shopify-accelerated-checkout-cart';
         button.style = 'margin-top: 10px; padding: 14px; width: 100%; color: #fff; background-color: #000000; cursor: pointer; font-size: 14px; border: 0';
-        
+
         button.innerHTML = `
             <div style="display:flex;align-items:center;justify-content: center;gap: 7px;">
-                <span>Pay with your bank</span>
-                ${icons.length ? icons.map((src, i) => 
-                    `<img src="${src}" style="height:24px;margin-left:${i===0?'4px':'-5px'};">`
-                ).join('') : ''}
+                <span>Pay by bank</span>
+                ${icons.length ? icons.map((src, i) =>
+            `<img src="${src}" style="height:24px;margin-left:${i===0?'4px':'-5px'};">`
+        ).join('') : ''}
             </div>
         `;
 
@@ -178,11 +178,11 @@ document.addEventListener('DOMContentLoaded', () => {
     function showPaymentPopup(getItems) {
         const overlay = document.createElement('div');
         overlay.className = 'quidkey-popup-overlay';
-        
+
         overlay.innerHTML = `
             <div class="quidkey-popup" style="position: relative;">
                 <button class="quidkey-close-btn">&times;</button>
-                <h2>To pay with your bank, please, enter your contact details</h2>
+                <h2>To pay by bank, please, enter your contact details</h2>
                 <div id="quidkey-error-message" class="quidkey-error-message"></div>
                 <form id="quidkey-payment-form">
                     <div class="quidkey-form-group">
@@ -259,14 +259,14 @@ document.addEventListener('DOMContentLoaded', () => {
         // Close popup handlers
         const closeBtn = overlay.querySelector('.quidkey-close-btn');
         const cancelBtn = overlay.querySelector('#cancel-btn');
-        
+
         const closePopup = () => {
             document.body.removeChild(overlay);
         };
 
         closeBtn.onclick = closePopup;
         cancelBtn.onclick = closePopup;
-        
+
         overlay.onclick = (e) => {
             if (e.target === overlay) {
                 closePopup();
@@ -275,12 +275,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Error handling functions
         const errorMessage = overlay.querySelector('#quidkey-error-message');
-        
+
         const showError = (message) => {
             errorMessage.textContent = message;
             errorMessage.classList.add('show');
         };
-        
+
         const hideError = () => {
             errorMessage.classList.remove('show');
             errorMessage.textContent = '';
@@ -289,13 +289,13 @@ document.addEventListener('DOMContentLoaded', () => {
         // Form submission
         const form = overlay.querySelector('#quidkey-payment-form');
         const continueBtn = overlay.querySelector('#continue-btn');
-        
+
         form.onsubmit = async (e) => {
             e.preventDefault();
-            
+
             // Clear any existing errors
             hideError();
-            
+
             const originalHTML = continueBtn.innerHTML;
             continueBtn.disabled = true;
             continueBtn.innerHTML = `
@@ -323,7 +323,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 };
 
                 const { line_items } = await getItems();
-                
+
                 const response = await fetch(`/apps/quidkey-express`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -339,7 +339,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     window.location.href = expressCheckoutData.redirectUrl;
                 } else {
                     let errorMsg = 'Error starting Express Checkout. Please try again.';
-                    
+
                     if (expressCheckoutData?.error) {
                         errorMsg = expressCheckoutData.error;
                     } else if (response.status === 422 && expressCheckoutData?.details) {
@@ -349,7 +349,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             errorMsg = firstError[0];
                         }
                     }
-                    
+
                     showError(errorMsg);
                     continueBtn.disabled = false;
                     continueBtn.innerHTML = originalHTML;

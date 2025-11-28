@@ -1,6 +1,6 @@
 {
     "name": "quidkey/quidkey-shopify-backend",
-    "description": "Quidkey Checkout Shopify Backend",
+    "description": "Pay By Bank Checkout Shopify Backend",
     "type": "project",
     "license": "proprietary",
     "authors": [

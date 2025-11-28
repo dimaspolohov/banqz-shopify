@@ -3,12 +3,12 @@
 api_version = "2025-04"
 
 [[extensions]]
-name = "Quidkey Checkout"
+name = "Pay By Bank Checkout"
 handle = "quidkey-checkout"
 type = "payments_extension"
 
 
-merchant_label = "Quidkey Checkout"
+merchant_label = "Pay By Bank Checkout"
 # Use https://checkout.quidkey.com/ for production, https://shopify-vm6.one-pix.dev/ for OnePix development, https://checkout-dev.quidkey.com/ for Quidkey development
 payment_session_url = "https://shopify-vm6.one-pix.dev/api/payment"
 capture_session_url = "https://shopify-vm6.one-pix.dev/api/payment"
@@ -27,7 +27,7 @@ supports_deferred_payments = false
 test_mode_available = true
 
 # If you change this label - change it in extension/extensions/payment-customization/src/run.js in variable methodName
-buyer_label = "Pay with your bank"
+buyer_label = "Pay by bank"
 
 [[extensions.targeting]]
 target = "payments.offsite.render"

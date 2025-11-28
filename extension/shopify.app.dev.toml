@@ -3,7 +3,7 @@
 client_id = "820796aa102a7875fa6dc7b511e2b498"
 application_url = "https://checkout-dev.quidkey.com/"
 embedded = false
-name = "Dev Quidkey Checkout"
+name = "Dev Pay By Bank Checkout"
 handle = "dev-quidkey-checkout"
 
 [webhooks]
