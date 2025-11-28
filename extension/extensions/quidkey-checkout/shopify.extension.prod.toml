@@ -1,0 +1,35 @@
+# The version of APIs your extension will receive. Learn more:
+# https://shopify.dev/docs/api/usage/versioning
+api_version = "2025-04"
+
+[[extensions]]
+name = "Quidkey Checkout"
+handle = "quidkey-checkout"
+type = "payments_extension"
+
+
+merchant_label = "Quidkey Checkout"
+# Use https://checkout.quidkey.com/ for production, https://shopify-vm6.one-pix.dev/ for OnePix development, https://checkout-dev.quidkey.com/ for Quidkey development
+payment_session_url = "https://checkout.quidkey.com/api/payment"
+capture_session_url = "https://checkout.quidkey.com/api/payment"
+void_session_url = "https://checkout.quidkey.com/api/payment"
+refund_session_url = "https://checkout.quidkey.com/api/refund"
+supports_oversell_protection = false
+# List of ISO 3166 (alpha-2) country codes your app is available for installation by merchants. Learn more:
+# https://www.iso.org/iso-3166-country-codes.html
+supported_countries = ["GB", "US", "AU", "DK", "AT", "DE", "EE", "ES", "FI", "FR", "IE", "IT", "LT", "NL", "PT"]
+
+
+supported_payment_methods = ["barclays", "santander", "lloyds", "hsbc", "revolut", "natwest", "monzo", "monzo", "wise", "bnp", "deutschebank", "abn", "n26", "sparkasse", "volksbank", "ing_homepay"]
+supports_3ds = false
+supports_installments = false
+supports_deferred_payments = false
+test_mode_available = true
+
+# If you change this label - change it in extension/extensions/payment-customization/src/run.js in variable methodName
+buyer_label = "Pay with your bank"
+
+[[extensions.targeting]]
+target = "payments.offsite.render"
+
+

@@ -8,6 +8,7 @@ use App\Services\Quidkey\Dto\CompletePaymentDto;
 use App\Services\Quidkey\Dto\CompleteRefundDto;
 use App\Services\Quidkey\Dto\CreatePaymentDto;
 use App\Services\Quidkey\Dto\CreateRefundDto;
+use App\Services\Quidkey\Dto\PredictBankDto;
 use Exception;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Facades\Http;
@@ -60,6 +61,37 @@ class PaymentService
     /**
      * @throws Exception
      */
+    public function predict(PredictBankDto $dto, string $domain): array
+    {
+        $shop = User::where('name', $domain)->first();
+
+        if (!$shop) {
+            throw new Exception("Shop not found");
+        }
+
+        $apiService = new ApiService($shop);
+
+        $response = Http::withHeaders($apiService->getHeaders())
+                        ->post($apiService->getApiUrl() . '/bank-predictions', $dto->toArray());
+
+        if (!$response['success']) {
+            Log::error(print_r($dto->toArray(), true));
+            Log::error(print_r($response->json(), true));
+            throw new Exception("Failed to create payment.");
+        }
+
+        if (empty($response['data']['banks'])){
+            Log::error(print_r($dto->toArray(), true));
+            Log::error(print_r($response->json(), true));
+            throw new Exception("Banks not found.");
+        }
+
+        return $response['data']['banks'];
+    }
+
+    /**
+     * @throws Exception
+     */
     public function create(CreatePaymentDto $dto, string $domain, string $cancelUrl, bool $is_express = false): string
     {
         $shop = User::where('name', $domain)->first();
@@ -83,10 +115,15 @@ class PaymentService
         if($is_express){
             $dto->success_url_redirect = route('payment.express.success', ['payment' => $payment->id]);
             $dto->fail_url_redirect = route('payment.express.success', ['payment' => $payment->id]);
+        }else{
+            $dto->success_url_redirect = route('payment.success', ['payment' => $payment->id]);
+            $dto->fail_url_redirect = route('payment.success', ['payment' => $payment->id]);
         }
 
 
         $apiService = new ApiService($shop);
+
+        Log::info('Quidkey request: ' . print_r($dto->toArray(), true));
 
         $response = Http::withHeaders($apiService->getHeaders())
             ->post($apiService->getApiUrl() . '/payment-requests', $dto->toArray());

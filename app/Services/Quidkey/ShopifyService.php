@@ -22,7 +22,7 @@ class ShopifyService
     public function __construct()
     {
         $options = new Options();
-        $options->setVersion('2024-10');
+        $options->setVersion('2025-04');
         $this->api = new BasicShopifyAPI($options);
     }
 

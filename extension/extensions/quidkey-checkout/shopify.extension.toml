@@ -1,18 +1,22 @@
 # The version of APIs your extension will receive. Learn more:
 # https://shopify.dev/docs/api/usage/versioning
-api_version = "2024-04"
+api_version = "2025-04"
 
 [[extensions]]
 name = "Quidkey Checkout"
 handle = "quidkey-checkout"
+
+uid = "e5184436-26b9-8a64-6c90-a7ac968dbacc2269cc09"
+
 type = "payments_extension"
 
 
 merchant_label = "Quidkey Checkout"
-payment_session_url = "https://checkout.quidkey.com/api/payment"
-capture_session_url = "https://checkout.quidkey.com/api/payment"
-void_session_url = "https://checkout.quidkey.com/api/payment"
-refund_session_url = "https://checkout.quidkey.com/api/refund"
+# Use https://checkout.quidkey.com/ for production, https://shopify-vm6.one-pix.dev/ for OnePix development, https://checkout-dev.quidkey.com/ for Quidkey development
+payment_session_url = "https://shopify-vm6.one-pix.dev/api/payment"
+capture_session_url = "https://shopify-vm6.one-pix.dev/api/payment"
+void_session_url = "https://shopify-vm6.one-pix.dev/api/payment"
+refund_session_url = "https://shopify-vm6.one-pix.dev/api/refund"
 supports_oversell_protection = false
 # List of ISO 3166 (alpha-2) country codes your app is available for installation by merchants. Learn more:
 # https://www.iso.org/iso-3166-country-codes.html

@@ -7,7 +7,7 @@ name = "OnePix Quidkey Checkout"
 handle = "onepix-quidkey-checkout"
 
 [webhooks]
-api_version = "2024-10"
+api_version = "2025-04"
 
 [auth]
 redirect_urls = [ "https://shopify-vm6.one-pix.dev/authenticate" ]
@@ -17,7 +17,6 @@ embedded = false
 
 [build]
 dev_store_url = "qk-checkout.myshopify.com"
-include_config_on_deploy = true
 
 [app_proxy]
 url = "https://shopify-vm6.one-pix.dev/api/express"

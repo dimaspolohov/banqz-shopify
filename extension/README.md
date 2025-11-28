@@ -70,6 +70,60 @@ pnpm run dev
 
 Open the URL generated in your console. Once you grant permission to the app, you can start development (such as generating extensions).
 
+### Environment-specific development and deployment
+
+This project supports switching the payments extension configuration per environment by copying the appropriate `shopify.extension.*.toml` into `extensions/quidkey-checkout/shopify.extension.toml` before running Shopify CLI.
+
+Available scripts (run from the `extension/` directory):
+
+Development server
+
+```bash
+# Quidkey development
+npm run dev:dev
+
+# OnePix development
+npm run dev:onepix
+
+# Production app config (dev server)
+npm run dev:prod
+```
+
+Deploy
+
+```bash
+# Quidkey development
+npm run deploy:dev
+
+# OnePix
+npm run deploy:onepix
+
+# Production
+npm run deploy:prod
+```
+
+Under the hood, these commands execute one of:
+
+```bash
+npm run ext:switch:dev     # copies extensions/quidkey-checkout/shopify.extension.dev.toml
+npm run ext:switch:onepix  # copies extensions/quidkey-checkout/shopify.extension.onepix.toml
+npm run ext:switch:prod    # copies extensions/quidkey-checkout/shopify.extension.prod.toml
+```
+
+Then they run Shopify CLI with the corresponding app config:
+
+```bash
+shopify app dev --config shopify.app.dev.toml
+shopify app dev --config shopify.app.onepix.toml
+shopify app dev --config shopify.app.toml
+```
+
+Note: The active extension file is always `extensions/quidkey-checkout/shopify.extension.toml`. Do not edit it directly; edit the env-specific files instead.
+
+### Important: Update Quidkey webhooks after switching environments
+
+After changing the environment (dev/OnePix/production) and deploying, the Quidkey administration team must update the webhook URLs in Quidkey’s backend to point to the correct environment endpoints. Without this, payment and refund webhooks may not reach the app, and the checkout flow can break (e.g., payment status not updating).
+
 ## Developer resources
 
 - [Introduction to Shopify apps](https://shopify.dev/docs/apps/getting-started)

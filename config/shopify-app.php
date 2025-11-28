@@ -164,7 +164,7 @@ return [
     |
     */
 
-    'api_version' => env('SHOPIFY_API_VERSION', '2024-10'),
+    'api_version' => env('SHOPIFY_API_VERSION', '2025-04'),
 
     /*
     |--------------------------------------------------------------------------
@@ -197,7 +197,7 @@ return [
     |
     */
 
-    'api_scopes' => env('SHOPIFY_API_SCOPES', 'read_payment_gateways,write_payment_sessions,write_payment_gateways,read_payment_sessions,write_products,write_draft_orders,read_orders'),
+    'api_scopes' => env('SHOPIFY_API_SCOPES', 'read_payment_gateways,write_payment_sessions,write_payment_gateways,read_payment_sessions,write_products,write_draft_orders'),
 
     /*
     |--------------------------------------------------------------------------

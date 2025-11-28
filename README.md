@@ -38,3 +38,59 @@ After installing your server you need to reconfigure the application to the new 
     - If everything went well Shopify CLI will show you a link to your release, it can also be found in the versions section of your application dashboard.
     - When changing configurations Shopify requires validation of your app, to submit your app for validation, open your latest release page and click ‘Submit for Review’ in the top right corner
     - Once your app has been approved, you will need to click ‘Release’ on your latest release page and your app will be released.
+
+## Environment-specific development and deployment (Shopify App & Extension)
+
+The repository contains multiple Shopify app configs to target different environments:
+
+- `extension/shopify.app.dev.toml`
+- `extension/shopify.app.onepix.toml`
+- `extension/shopify.app.toml` (production)
+
+The payments extension has environment-specific TOML files under `extension/extensions/quidkey-checkout/`:
+
+- `shopify.extension.dev.toml`
+- `shopify.extension.onepix.toml`
+- `shopify.extension.prod.toml`
+
+Scripts in `extension/package.json` switch the active extension TOML and run Shopify CLI with the corresponding app config.
+
+From the `extension/` directory:
+
+Development server
+
+```bash
+# Quidkey development
+npm run dev:dev
+
+# OnePix development
+npm run dev:onepix
+
+# Production app config (dev server)
+npm run dev:prod
+```
+
+Deploy
+
+```bash
+# Quidkey development
+npm run deploy:dev
+
+# OnePix
+npm run deploy:onepix
+
+# Production
+npm run deploy:prod
+```
+
+What these do under the hood:
+
+```bash
+npm run ext:switch:dev     # copies extensions/quidkey-checkout/shopify.extension.dev.toml -> shopify.extension.toml
+npm run ext:switch:onepix  # copies extensions/quidkey-checkout/shopify.extension.onepix.toml -> shopify.extension.toml
+npm run ext:switch:prod    # copies extensions/quidkey-checkout/shopify.extension.prod.toml -> shopify.extension.toml
+```
+
+Then they run Shopify CLI with the matching app config file.
+
+Important: After switching environments and deploying, Quidkey administration must update webhook URLs in Quidkey’s backend to the proper environment endpoints. Otherwise, payment/refund webhooks may fail to reach the app, causing checkout flow issues (e.g., payment status not updating).
