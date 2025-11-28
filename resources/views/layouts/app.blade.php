@@ -13,24 +13,27 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=League+Spartan:wght@100..900&display=swap" rel="stylesheet">
     <link href="/assets/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
 
-    <link id="pagestyle" href="/assets/css/app.css" rel="stylesheet"/>
+    <link id="pagestyle" href="/assets/css/main.css?v=1.0.0" rel="stylesheet"/>
 </head>
-<body class="antialiased">
+<body class="antialiased page-wrapper">
 <header class="pt-3 mt-1 ml-2">
     <div class="container-fluid d-grid gap-3 align-items-center">
-        <div class="d-flex align-items-center col-lg-6 mb-2 mb-lg-0 link-body-emphasis text-decoration-none ml-2 mt-2">
-            <img alt="logo" class="" src="/assets/img/quidkey.svg">
+        <div class="d-flex align-items-center col-lg-6 mb-2 mb-lg-0 link-body-emphasis text-decoration-none ml-2 mt-2" style="font-size: 32px; font-weight: 600;">
+            Pay By Bank Checkout
         </div>
     </div>
 </header>
 
+<main class="page-content">
 @yield('content')
+</main>
 
-<footer class="mastfoot text-center">
+<footer class="mastfoot text-center page-footer">
     <div class="inner">
         <p><a target="_blank" href="https://www.quidkey.com/legal-center/merchant-privacy-policy">Privacy Policy</a>
             <a target="_blank" href="https://www.quidkey.com/legal-center/merchant-terms-and-conditions">Terms and Conditions</a>
             ©2025 BNQZ Inc. All rights reserved.</p>
+        <p>Powered by <img alt="logo" class="logo-footer" style="width: 54px;" src="/assets/img/quidkey.svg"></p>
     </div>
 </footer>
 

@@ -230,6 +230,16 @@ body {
     font-family: "League Spartan", sans-serif;
 }
 
+.page-wrapper {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.page-content {
+    flex: 1;
+}
+
 .store-header, .store-label{
     font-size: 16px;
     font-weight: 500;
@@ -352,9 +362,14 @@ label{
 
 footer{
     color: rgba(0, 0, 0, 0.5);
-    margin-top: 13%;
     font-size: 16px;
     font-weight: 400;
+}
+
+.page-footer {
+    margin-top: auto;
+    padding-top: 20px;
+    padding-bottom: 20px;
 }
 
 footer a{
@@ -399,4 +414,9 @@ footer a{
     font-weight: 300;
     font-size: 14px;
     margin-left: 30px;
+}
+
+.logo-footer {
+    filter: brightness(0) saturate(100%) invert(62%) sepia(6%) saturate(375%) hue-rotate(169deg) brightness(70%) contrast(88%);
+    vertical-align: middle;
 }

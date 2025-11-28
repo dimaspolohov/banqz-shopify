@@ -87,10 +87,6 @@
                     <div class="button-box">
                         <button type="submit" class="btn btn-primary">Connect Quidkey</button>
                     </div>
-
-                    <p class="text-center subtitle account-notice">
-                        Don’t have a Quidkey account? <a target="_blank" href="https://merchants.quidkey.com/signup">Sign up</a>
-                    </p>
                 </form>
             </div>
         </div>
